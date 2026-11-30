@@ -155,13 +155,18 @@ function progress() {
     return `<li><button data-action="stage" data-value="${i}" aria-label="${t('File {number}: {title}, {status}', { number: i + 1, title: t(stage.title), status: t(status) })}" ${locked ? 'disabled' : ''} ${i < state.completed ? 'data-cleared' : ''} ${i === state.stage ? 'aria-current="step"' : ''}><span class="route-node" aria-hidden="true">${['I', 'II', 'III', 'IV', 'V'][i]}</span></button></li>`;
   }).join('')}</ol></nav>`;
 }
+function hintProgress(index) {
+  if (index === 1 && waitingToCross()) return { hints: ferryHints, counts: state.play, key: 'ferryHints' };
+  if (index === 4 && waitingForLight()) return { hints: lanternHints, counts: state.play, key: 'lanternHints' };
+  return { hints: stages[index].hints, counts: state.hints, key: index };
+}
 function puzzleContent(index) {
-  const stage = stages[index];
-  const hints = stage.hints.slice(0, state.hints[index]);
+  const { hints, counts, key } = hintProgress(index);
+  const shown = hints.slice(0, counts[key]);
   return `${puzzleScreens[index]()}
-    <div class="actions"><button type="button" data-action="hint" ${hints.length === stage.hints.length ? 'disabled' : ''}>${t('Hint ({count}/{total})', { count: hints.length, total: stage.hints.length })}</button></div>
+    <div class="actions"><button type="button" data-action="hint" ${shown.length === hints.length ? 'disabled' : ''}>${t('Hint ({count}/{total})', { count: shown.length, total: hints.length })}</button></div>
     <p id="feedback" class="feedback" role="status"></p>
-    <ol id="hints" class="hints" aria-live="polite" ${hints.length ? '' : 'hidden'}>${hints.map(hint => `<li>${t(hint)}</li>`).join('')}</ol>`;
+    <ol id="hints" class="hints" aria-live="polite" ${shown.length ? '' : 'hidden'}>${shown.map(hint => `<li>${t(hint)}</li>`).join('')}</ol>`;
 }
 
 const locations = [
@@ -202,7 +207,7 @@ function refreshPuzzle(button, message = '') {
   const sameControl = [...main.querySelectorAll('[data-action]')].find(control =>
     !control.disabled && control.dataset.action === button.dataset.action &&
     control.dataset.value === button.dataset.value);
-  const nextAction = { cross: 'beat', beat: 'send', send: 'hear-reply', walk: 'walk', gate: 'knock', look: 'gate' }[button.dataset.action];
+  const nextAction = { 'row-ferry': 'row-ferry', 'enter-passage': 'knock', cross: 'beat', beat: 'send', send: 'hear-reply', walk: 'walk', gate: 'knock', look: 'gate' }[button.dataset.action];
   const fallback = (nextAction && puzzle.querySelector(`[data-action="${nextAction}"]:not(:disabled)`))
     || puzzle.querySelector('button:not(:disabled)');
   const effectTarget = {
@@ -213,7 +218,7 @@ function refreshPuzzle(button, message = '') {
     'test-line': '.pipe-grid'
   }[button.dataset.action];
   if (effectTarget) puzzle.querySelector(effectTarget)?.classList.add('is-playing');
-  if (['cross', 'send', 'test-line', 'walk', 'knock', 'listen', 'gate', 'forward'].includes(button.dataset.action)) {
+  if (['row-ferry', 'cross', 'send', 'test-line', 'walk', 'knock', 'listen', 'gate', 'forward'].includes(button.dataset.action)) {
     const scene = world.firstElementChild;
     const effect = button.dataset.action === 'cross' ? 'scene-cross' : 'scene-response';
     scene.classList.remove(effect);
@@ -324,13 +329,13 @@ main.addEventListener('click', event => {
       break;
     case 'hint': {
       const list = document.querySelector('#hints');
-      const stage = stages[state.stage];
+      const { hints, counts, key } = hintProgress(state.stage);
       const hint = document.createElement('li');
-      hint.textContent = t(stage.hints[state.hints[state.stage]++]);
+      hint.textContent = t(hints[counts[key]++]);
       list.hidden = false;
       list.append(hint);
-      button.textContent = t('Hint ({count}/{total})', { count: state.hints[state.stage], total: stage.hints.length });
-      button.disabled = state.hints[state.stage] === stage.hints.length;
+      button.textContent = t('Hint ({count}/{total})', { count: counts[key], total: hints.length });
+      button.disabled = counts[key] === hints.length;
       if (button.disabled) {
         hint.tabIndex = -1;
         hint.focus({ preventScroll: true });

@@ -77,11 +77,49 @@ const chambers = [
   { title: 'The threshold', routes: [['Copper gate', 'SLS'], ['Canvas gate', 'SSL'], ['Plain gate', 'LSL']] }
 ];
 
+const river = [
+  '###D#',
+  '#.>>#',
+  '.#.#.',
+  '.<#.#',
+  '##S##'
+].join('');
+const ferryStart = river.indexOf('S');
+const ferryLanding = river.indexOf('D');
+const allLanterns = (1 << 9) - 1;
+const lanternMasks = Array.from({ length: 9 }, (_, index) => {
+  const row = Math.floor(index / 3);
+  const column = index % 3;
+  return [index, row > 0 ? index - 3 : -1, row < 2 ? index + 3 : -1,
+    column > 0 ? index - 1 : -1, column < 2 ? index + 1 : -1]
+    .filter(cell => cell >= 0).reduce((mask, cell) => mask | (1 << cell), 0);
+});
+const startingLanterns = allLanterns ^ lanternMasks[0] ^ lanternMasks[4] ^ lanternMasks[7];
+
+const ferryHints = [
+  'The current moves you after you pick a tile. Check where it leaves you for the following row.',
+  'Head right from the starting dock, then come back towards the middle. The last current can put you in line with the landing.'
+];
+const lanternHints = [
+  'Tapping a lit lantern can help. Think about the unlit neighbours it will change.',
+  'Try the top-left lantern, then look in the middle column.'
+];
+
+function waitingToCross() {
+  const { crossed, rhythm, response } = state.play;
+  return !crossed && !rhythm && !response;
+}
+function waitingForLight() {
+  const { lanternsReady, chamber, heard, threshold } = state.play;
+  return !lanternsReady && !chamber && !heard.length && !threshold;
+}
+
 function freshPuzzles() {
   return {
-    box: null, opened: [], boxMarks: [], crossed: false, rhythm: '', response: '',
+    box: null, opened: [], boxMarks: [], crossed: false, ferryPath: [ferryStart], ferryHints: 0, rhythm: '', response: '',
     pipes: [1, 0, 3, 1, 1, 1, 0, 3, 0],
     travellers: [0, 0], active: 0, moves: [],
+    lanterns: startingLanterns, lanternHistory: [], lanternHints: 0, lanternsReady: false,
     chamber: 0, heard: [], listened: false, threshold: false, ascent: 0
   };
 }
@@ -113,11 +151,40 @@ function boxPuzzle() {
     </section>`;
     }).join('')}</div>`;
 }
+function nextStroke(from, to) {
+  return Math.floor(to / 5) === Math.floor(from / 5) - 1 && Math.abs(from % 5 - to % 5) <= 1;
+}
+function riverDestination(cell) {
+  const tile = river[cell];
+  if (!tile || tile === '#') return null;
+  const current = tile === '<' ? -1 : tile === '>' ? 1 : 0;
+  const destination = cell + current;
+  return Math.floor(destination / 5) === Math.floor(cell / 5) && river[destination] !== '#' ? destination : null;
+}
+function ferryPuzzle() {
+  const path = state.play.ferryPath;
+  const boat = path.at(-1);
+  const atLanding = boat === ferryLanding;
+  const glyphs = { '#': '◆', '.': '·', '<': '‹', '>': '›', D: '◈', S: '○' };
+  const tiles = { '#': 'Rock', '.': 'Still water', '<': 'Current left', '>': 'Current right', D: 'Landing', S: 'Departure dock' };
+  return `<section class="paper"><span class="kicker">${t('The crossing')}</span>
+    <p>${t('Guide the ferry from the bottom dock to the landing at the top. Each stroke moves one row up, straight or diagonally. A current slides you one space in its direction. Watch for rocks.')}</p></section>
+    <div class="river-grid" aria-label="${t('River crossing map')}">${[...river].map((tile, i) => {
+      const label = t('Row {row}, column {column}: {tile}', { row: Math.floor(i / 5) + 1, column: i % 5 + 1,
+        tile: t(i === boat ? 'Your ferry' : tiles[tile]) });
+      const classes = `river-tile ${tile === '#' ? 'reef' : ''} ${path.includes(i) ? 'visited' : ''} ${i === boat ? 'boat' : ''} ${tile === 'D' ? 'landing' : ''}`;
+      const content = `<span aria-hidden="true">${i === boat ? '<span class="boat-symbol"></span>' : glyphs[tile]}</span>`;
+      return nextStroke(boat, i)
+        ? control('row-ferry', i, content, `class="${classes} reachable" aria-label="${label}"`)
+        : `<span class="${classes}" role="img" aria-label="${label}">${content}</span>`;
+    }).join('')}</div>
+    <div class="river-legend" aria-hidden="true"><span>◆ ${t('Rock')}</span><span>‹ › ${t('Current')}</span><span>◈ ${t('Landing')}</span></div>
+    <div class="actions">${atLanding ? control('cross', '', 'Step ashore', 'class="primary"')
+      : control('undo-ferry', '', 'Undo stroke', path.length > 1 ? '' : 'disabled')}</div>`;
+}
 function signalPuzzle() {
-  const { crossed, rhythm, response } = state.play;
-  if (!crossed && !rhythm && !response) return `<section class="paper"><span class="kicker">${t("The crossing")}</span>
-    <p>${t("The ferryman holds out his hand. When he sees the pass, he pushes the boat out into the dark.")}</p>
-    ${control('cross', '', 'Cross the water', 'class="primary"')}</section>`;
+  if (waitingToCross()) return ferryPuzzle();
+  const { rhythm, response } = state.play;
   return `<section class="paper"><span class="kicker">${t("The landing")}</span><p>${t("Knock on the stone using the signal engraved on Mira’s pass. The wood on this side will carry it to her.")}</p></section>
     <div class="signal-board"><span class="diaphragm" aria-hidden="true"></span><p>${t("Your signal")}</p>${rhythm ? beats(rhythm) : `<p class="muted">${t("No knocks yet.")}</p>`}
       <div class="actions">
@@ -198,7 +265,24 @@ function stairPuzzle() {
     </div>
     <div class="actions">${control('undo', '', 'Undo move', moves.length ? '' : 'disabled')}</div>`;
 }
+function lanternPuzzle() {
+  const { lanterns, lanternHistory } = state.play;
+  const litCount = lanternMasks.reduce((count, _, i) => count + Number(Boolean(lanterns & (1 << i))), 0);
+  return `<section class="paper"><span class="kicker">${t('The lantern chamber')}</span>
+    <p>${t('Light all nine lanterns to mark the way. Each tap changes that lantern and the ones directly above, below, left and right.')}</p></section>
+    <div class="lantern-board" aria-label="${t('Lantern chamber puzzle')}">${lanternMasks.map((_, i) => {
+      const lit = Boolean(lanterns & (1 << i));
+      const label = t('Lantern {number}: {state}', { number: i + 1, state: t(lit ? 'Lit' : 'Unlit') });
+      return control('lamp', i, '<span class="lantern-flame" aria-hidden="true"></span>',
+        `class="lantern-cell ${lit ? 'is-lit' : ''}" aria-label="${label}" aria-pressed="${lit}"`);
+    }).join('')}</div>
+    <p class="lantern-count" role="status">${t('{count} of 9 lanterns lit', { count: litCount })}</p>
+    <div class="actions">${lanterns === allLanterns ? control('enter-passage', '', 'Enter the passage', 'class="primary"') : ''}
+      ${control('undo-lamp', '', 'Undo move', lanternHistory.length ? '' : 'disabled')}</div>`;
+}
+
 function passagePuzzle() {
+  if (waitingForLight()) return lanternPuzzle();
   const { chamber, heard, threshold } = state.play;
   if (threshold) {
     const ascent = state.play.ascent;
@@ -258,7 +342,26 @@ function puzzleAction(action, value) {
       if (index === 2) return 'complete';
       p.opened.push(index);
       return 'render';
+    case 'row-ferry': {
+      const boat = p.ferryPath.at(-1);
+      if (!nextStroke(boat, index)) return;
+      const destination = riverDestination(index);
+      if (destination === null) return 'Rocks block the ferry here. Choose a different stroke.';
+      p.ferryPath.push(destination);
+      if (destination === ferryLanding) {
+        chime([330, 440, 550]);
+        return 'render';
+      }
+      if (![...river].some((_, cell) => nextStroke(destination, cell) && riverDestination(cell) !== null)) {
+        return 'There’s no way forward from here. Undo the last stroke and try another route.';
+      }
+      return 'render';
+    }
+    case 'undo-ferry':
+      if (p.ferryPath.length > 1) p.ferryPath.pop();
+      return 'render';
     case 'cross':
+      if (p.ferryPath.at(-1) !== ferryLanding) return;
       p.crossed = true;
       return 'render';
     case 'beat':
@@ -306,6 +409,18 @@ function puzzleAction(action, value) {
       }
       return 'render';
     }
+    case 'lamp':
+      p.lanternHistory.push(p.lanterns);
+      p.lanterns ^= lanternMasks[index];
+      if (p.lanterns === allLanterns) chime([294, 392, 587]);
+      return 'render';
+    case 'undo-lamp':
+      if (p.lanternHistory.length) p.lanterns = p.lanternHistory.pop();
+      return 'render';
+    case 'enter-passage':
+      if (p.lanterns !== allLanterns) return;
+      p.lanternsReady = true;
+      return 'render';
     case 'listen':
       p.listened = true;
       playRhythm(reply);

@@ -513,3 +513,53 @@ html[lang="zh-Hans"] .welcome h1 { max-width: none; }
   to { transform: translate(11%, -3%); }
 }
 #world[data-place="daylight"] ~ .foreground-mist { opacity: .23; }
+
+.river-grid, .lantern-board { display: grid; gap: .3rem; margin: .9rem auto .65rem; }
+.river-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 24rem;
+  background: #0b1d25; border: 1px solid #406471; padding: .35rem; border-radius: .3rem;
+}
+.river-tile, .lantern-cell { display: grid; place-items: center; min-width: 0; aspect-ratio: 1; padding: 0; }
+.river-tile {
+  position: relative; border: 1px solid #355361; border-radius: .2rem; color: #b7d9dc;
+  background: repeating-linear-gradient(167deg, transparent 0 7px, #a8cfd615 8px, transparent 10px), #173542;
+  font: bold 1.35rem var(--serif);
+}
+.river-tile.reef { border-color: #343e45; color: #657780; background: #26333b; }
+.river-tile.visited { border-color: #9bc6ca; }
+.river-tile.reachable { border: 2px solid #9bd7de; color: #e9fbff; }
+.river-tile.reachable:hover { background-color: #23505d; }
+.river-tile.landing { color: #f3cc8c; }
+.river-tile.boat { color: #ffda9b; box-shadow: inset 0 0 .65rem #c495504c; }
+.boat-symbol {
+  position: relative; display: block; width: 1.38rem; height: .48rem; margin-top: .45rem;
+  border-radius: 0 0 .5rem .5rem; background: #edc07c; animation: boat-arrival .38s ease-out;
+}
+.boat-symbol::before {
+  content: ''; position: absolute; width: .12rem; height: .65rem;
+  background: #edc07c; left: 45%; bottom: 70%;
+}
+.boat-symbol::after {
+  content: ''; position: absolute; width: .34rem; height: .34rem;
+  border-radius: 50%; left: 50%; bottom: 133%; background: #ffecb4; box-shadow: 0 0 .4rem #ffd989;
+}
+@keyframes boat-arrival { from { opacity: .5; transform: translateY(.35rem) rotate(-6deg); } }
+.river-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem .8rem; color: #c8d6d5; font-size: .88rem; }
+.lantern-board {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 18rem;
+  border: 1px solid #806744; padding: .4rem; border-radius: .3rem;
+  background: radial-gradient(ellipse at 50% 13%, #352b26, #171b21 70%);
+}
+.lantern-cell { background: #162028; border-color: #655c4c; }
+.lantern-cell.is-lit { background: radial-gradient(ellipse at 50% 37%, #5a4030, #222528 75%); border-color: #bd975f; }
+.lantern-flame {
+  position: relative; display: block; width: 1.65rem; height: .62rem;
+  border: 1px solid #a58256; border-radius: 0 0 .6rem .6rem; background: #504b3d;
+}
+.lantern-cell.is-lit .lantern-flame::before {
+  content: ''; position: absolute; bottom: 100%; left: 50%; width: .58rem; height: 1.1rem;
+  transform: translateX(-50%); border-radius: 75% 28% 59% 60%; background: linear-gradient(#ffce71, #ffecad);
+  box-shadow: 0 0 .9rem #ffbb67a8; animation: lantern-breathe 1.6s ease-in-out 3 alternate;
+}
+@keyframes lantern-breathe { from { transform: translateX(-50%) scale(.85, .9); } to { transform: translateX(-50%) scale(1,1.08); } }
+.lantern-count { text-align: center; color: #efd5a8; }
