@@ -106,6 +106,7 @@ function showWorld(place) {
   world.innerHTML = `<div class="world-scene">
     <div class="world-painting"></div><div class="world-air"></div>
     <div class="world-foreground"></div><div class="world-light"></div>
+    <div class="world-mist"></div>
   </div>`;
   updateDepth();
 }
@@ -115,9 +116,10 @@ function welcome() {
   showWorld('welcome');
   if (!state.admitted) {
     main.innerHTML = `
-      <section class="welcome">
+      <section class="welcome entry-welcome">
         <div class="welcome-copy">
-          <span class="kicker">${t("The dispatch archive")}</span>
+          <div class="entry-seal" aria-hidden="true"><span>◇</span></div>
+          <span class="kicker">${t("The river’s edge")}</span>
           <h1 tabindex="-1">${t("The Unfinished Story")}</h1>
           <form id="postcard-entry" class="entry-card" novalidate>
             <label for="postcard-code">${t("Postcard code")}</label>
@@ -230,8 +232,8 @@ function refreshPuzzle(button, message = '') {
 }
 
 const sceneryPhotos = [
-  ["Vathia, Mani", "Cascafico", "https://commons.wikimedia.org/wiki/File:Vathia.jpg"],
-  ["Stone doorway in Manthyrea", "Timeheritage", "https://commons.wikimedia.org/wiki/File:Village_house_in_Manthyrea.jpg"],
+  ["Vouliagmeni Lake at night", "Kostas Kokkinopoulos", "https://commons.wikimedia.org/wiki/File:Vouliagmeni_Lake_at_Night.jpg"],
+  ["Stone passage in Monemvasia", "C messier", "https://commons.wikimedia.org/wiki/File:%CE%9C%CE%BF%CE%BD%CE%B5%CE%BC%CE%B2%CE%B1%CF%83%CE%B9%CE%AC_0329.jpg"],
   ["Glyfada Cave, the Great Ocean Room", "C messier", "https://commons.wikimedia.org/wiki/File:%CE%A3%CF%80%CE%AE%CE%BB%CE%B1%CE%B9%CE%BF_%CE%93%CE%BB%CF%85%CF%86%CE%AC%CE%B4%CE%B1_%CE%94%CE%B9%CF%81%CE%BF%CF%8D_0165.jpg"],
   ["Melidoni Cave, Crete", "Dietmar Rabich", "https://commons.wikimedia.org/wiki/File:Kreta_%28GR%29%2C_Melidoni%2C_H%C3%B6hle_--_2023_--_8727.jpg"],
   ["Treasury of Atreus, Mycenae", "Jononmac46", "https://commons.wikimedia.org/wiki/File:Treasury_of_Atreus.jpg"],
