@@ -1,6 +1,6 @@
 # The Unfinished Story
 
-An anonymous dispatch leads to five sealed case files. Inspect locked boxes, navigate currents in a ferry, send signals through the wall and light the lantern chamber to find a way through the dark. The investigation journal keeps track of what you discover and lets you replay signals.
+An anonymous dispatch leads to five sealed case files. Inspect locked boxes, untangle the ferry’s ropes, fit two shadows to a stone lock, guide two travellers together and light the lantern chamber to find a way through the dark. The investigation journal keeps track of what you discover and lets you replay signals.
 
 The language picker offers English, Български and 简体中文. Language changes apply immediately, and the browser remembers the selection.
 

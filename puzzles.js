@@ -24,26 +24,26 @@ const stages = [
     explanation: 'The brass pass told you how to call. You heard a different rhythm come back, followed by Mira’s voice.'
   },
   {
-    title: 'A Line Through the Wall',
-    note: 'Mira is behind the wall. She can reach the stairs if you guide her, but further down she won’t be able to hear you. The stone channels used to carry voices from bank to bank.',
+    title: 'The Broken Shadow',
+    note: 'Mira is behind the wall. She can see a lock shaped like a keyhole on her side. You have two fragments of the shadow on yours.',
     hints: [
-      'Start at the brass inlet at the upper left. Rotate its elbow until it points left and down.',
-      'A lit tile gets air from the inlet. At the last lit tile, check that its exit lines up with the opening of the next tile.',
-      'Follow the outer wall down, over once, up through the centre, then around the upper right corner and down to the outlet.'
+      'Watch the stone behind the two shadows. Their combined shape should fill the entire pale outline, with nothing sticking out.',
+      'The amber piece belongs on the left side of the key. Turn it first, then fit the blue piece around it.',
+      'Both pieces turn around the middle of the frame. A red patch means two shadows are trying to occupy the same space, or one has slipped outside the outline.'
     ],
-    clue: 'The speaking line is connected. Mira can hear you all the way to the last gate.',
-    explanation: 'A continuous line carries the signal from the brass inlet to the far gate. You can hear the reply in every section of the passage.'
+    clue: 'Together you made a key out of two incomplete shadows. Mira is waiting for you at the stone gates.',
+    explanation: 'Each fragment covered a different part of the outline. When the two fitted without overlapping, Mira could open the lock from her side.'
   },
   {
     title: 'Two Ways Through',
-    note: 'You meet at two stone gates. The keeper here finally tells you what Mira was promised: work for a winter, food and shelter in return. The season is over. The doors have stayed shut.',
+    note: 'You meet at two stone gates. The keeper promised Mira food and shelter for a winter’s work. The winter is over, but the gates will only open for two travellers who move in step.',
     hints: [
-      'Leave one person on the bell plate while the other crosses the shutter.',
-      'Once someone reaches the gallery, send them to the lamp plate. Keep the person on the bell plate where they are.',
-      'The lamp plate opens a direct way from the bell plate to the gallery. Switch travellers, take the shortcut, then walk both out.'
+      'A single move sends you both in the same direction. When only one person hits a wall, the other can still move.',
+      'Start by taking two steps right. The wall holds Mira in place while you get around the rocks.',
+      'Both exits are on the top row. Use the walls to line yourselves up beneath them before the last step up.'
     ],
-    clue: 'You and Mira got through the shutters by taking turns holding the way open. The line beyond the stairs still carries her reply.',
-    explanation: 'The bell plate opened the shutter for one traveller. The lamp plate opened a different way for the other. Both of you reached the tunnel.'
+    clue: 'You and Mira walked different paths to the same beat and reached the exit together.',
+    explanation: 'The walls let one traveller wait while the other moved. By using those stops, you lined up with both exits on the same step.'
   },
   {
     title: 'The Last Passage',
@@ -67,25 +67,21 @@ const boxes = [
 const call = 'SSL';
 const reply = 'LSL';
 const directions = ['up', 'right', 'down', 'left'];
-const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
-const pipeShapes = [[0, 1], [0, 1], [0, 1], [0, 2], [0, 2], [0, 2], [0, 1], [0, 1], [0, 1]];
-const places = ['Landing', 'Bell plate', 'Shutter', 'Gallery', 'Lamp plate', 'Tunnel'];
-const corridors = [[0, 1], [0, 2], [2, 3], [3, 4], [1, 3], [3, 5]];
 const chambers = [
   { title: 'The fork', routes: [['Frosted gate', 'SSL'], ['Iron gate', 'LSL'], ['Narrow gate', 'LLS']] },
   { title: 'The bend', routes: [['Low gate', reply], ['Blue gate', reply, true], ['Ribbed gate', 'SLL']] },
   { title: 'The threshold', routes: [['Copper gate', 'SLS'], ['Canvas gate', 'SSL'], ['Plain gate', 'LSL']] }
 ];
 
-const river = [
-  '###D#',
-  '#.>>#',
-  '.#.#.',
-  '.<#.#',
-  '##S##'
-].join('');
-const ferryStart = river.indexOf('S');
-const ferryLanding = river.indexOf('D');
+const startingRopes = [3, 0, 4, 2, 1];
+const ropeSymbols = ['●', '◆', '■', '▲', '✣'];
+const ropeColours = ['#e1aa68', '#83c1c3', '#e88677', '#a5afe2', '#b8c37f'];
+
+const shadowPieces = [[1, 6, 11, 12, 17, 22], [2, 3, 8, 13, 18, 23]];
+const shadowOutline = new Set(shadowPieces.flat());
+const paths = ['...D.##.##..S...', 'D#.#..#.......#S'];
+const exits = paths.map(path => path.indexOf('D'));
+
 const allLanterns = (1 << 9) - 1;
 const lanternMasks = Array.from({ length: 9 }, (_, index) => {
   const row = Math.floor(index / 3);
@@ -97,8 +93,8 @@ const lanternMasks = Array.from({ length: 9 }, (_, index) => {
 const startingLanterns = allLanterns ^ lanternMasks[0] ^ lanternMasks[4] ^ lanternMasks[7];
 
 const ferryHints = [
-  'The current moves you after you pick a tile. Check where it leaves you for the following row.',
-  'Head right from the starting dock, then come back towards the middle. The last current can put you in line with the landing.'
+  'Each rope has a symbol at both ends. Straight ropes run to matching symbols directly across from one another.',
+  'Start with the ring furthest left. Find its matching symbol on the dock, then swap it into line.'
 ];
 const lanternHints = [
   'Tapping a lit lantern can help. Think about the unlit neighbours it will change.',
@@ -116,9 +112,9 @@ function waitingForLight() {
 
 function freshPuzzles() {
   return {
-    box: null, opened: [], boxMarks: [], crossed: false, ferryPath: [ferryStart], ferryHints: 0, rhythm: '', response: '',
-    pipes: [1, 0, 3, 1, 1, 1, 0, 3, 0],
-    travellers: [0, 0], active: 0, moves: [],
+    box: null, opened: [], boxMarks: [], crossed: false, ropes: [...startingRopes], ropeSelection: null, ropeHistory: [], ferryHints: 0, rhythm: '', response: '',
+    shadows: [1, 3],
+    travellersTogether: paths.map(path => path.indexOf('S')), stepHistory: [],
     lanterns: startingLanterns, lanternHistory: [], lanternHints: 0, lanternsReady: false,
     chamber: 0, heard: [], listened: false, threshold: false, ascent: 0
   };
@@ -151,36 +147,23 @@ function boxPuzzle() {
     </section>`;
     }).join('')}</div>`;
 }
-function nextStroke(from, to) {
-  return Math.floor(to / 5) === Math.floor(from / 5) - 1 && Math.abs(from % 5 - to % 5) <= 1;
-}
-function riverDestination(cell) {
-  const tile = river[cell];
-  if (!tile || tile === '#') return null;
-  const current = tile === '<' ? -1 : tile === '>' ? 1 : 0;
-  const destination = cell + current;
-  return Math.floor(destination / 5) === Math.floor(cell / 5) && river[destination] !== '#' ? destination : null;
+function crossedRopes(ropes) {
+  return ropes.reduce((count, rope, i) => count + ropes.slice(i + 1).filter(next => next < rope).length, 0);
 }
 function ferryPuzzle() {
-  const path = state.play.ferryPath;
-  const boat = path.at(-1);
-  const atLanding = boat === ferryLanding;
-  const glyphs = { '#': '◆', '.': '·', '<': '‹', '>': '›', D: '◈', S: '○' };
-  const tiles = { '#': 'Rock', '.': 'Still water', '<': 'Current left', '>': 'Current right', D: 'Landing', S: 'Departure dock' };
+  const { ropes, ropeSelection, ropeHistory } = state.play;
+  const crossings = crossedRopes(ropes);
   return `<section class="paper"><span class="kicker">${t('The crossing')}</span>
-    <p>${t('Guide the ferry from the bottom dock to the landing at the top. Each stroke moves one row up, straight or diagonally. A current slides you one space in its direction. Watch for rocks.')}</p></section>
-    <div class="river-grid" aria-label="${t('River crossing map')}">${[...river].map((tile, i) => {
-      const label = t('Row {row}, column {column}: {tile}', { row: Math.floor(i / 5) + 1, column: i % 5 + 1,
-        tile: t(i === boat ? 'Your ferry' : tiles[tile]) });
-      const classes = `river-tile ${tile === '#' ? 'reef' : ''} ${path.includes(i) ? 'visited' : ''} ${i === boat ? 'boat' : ''} ${tile === 'D' ? 'landing' : ''}`;
-      const content = `<span aria-hidden="true">${i === boat ? '<span class="boat-symbol"></span>' : glyphs[tile]}</span>`;
-      return nextStroke(boat, i)
-        ? control('row-ferry', i, content, `class="${classes} reachable" aria-label="${label}"`)
-        : `<span class="${classes}" role="img" aria-label="${label}">${content}</span>`;
-    }).join('')}</div>
-    <div class="river-legend" aria-hidden="true"><span>◆ ${t('Rock')}</span><span>‹ › ${t('Current')}</span><span>◈ ${t('Landing')}</span></div>
-    <div class="actions">${atLanding ? control('cross', '', 'Step ashore', 'class="primary"')
-      : control('undo-ferry', '', 'Undo stroke', path.length > 1 ? '' : 'disabled')}</div>`;
+    <p>${t('The ferry’s ropes are twisted together. Tap two rings on the boat to swap their ropes. Line up the symbols so the boat can pull away.')}</p></section>
+    <div class="mooring-board">
+      <div class="moor-line moor-dock" aria-hidden="true">${ropeSymbols.map((symbol, i) => `<span style="--rope:${ropeColours[i]}">${symbol}</span>`).join('')}</div>
+      <div class="moor-water" aria-hidden="true">${ropes.map((rope, ring) => `<i style="--rope:${ropeColours[rope]};--dock:${10 + rope * 20}%;--ring:${10 + ring * 20}%"></i>`).join('')}</div>
+      <div class="moor-line moor-boat">${ropes.map((rope, ring) => control('swap-rope', ring, ropeSymbols[rope],
+        `class="rope-ring" style="--rope:${ropeColours[rope]}" aria-label="${t('Ring {position}, rope {symbol}', { position: ring + 1, symbol: ropeSymbols[rope] })}" aria-pressed="${ring === ropeSelection}"`)).join('')}</div>
+    </div>
+    <p class="puzzle-counter" role="status">${crossings ? t('Rope crossings: {count}', { count: crossings }) : t('The ropes are clear.')}</p>
+    <div class="actions">${crossings ? '' : control('cross', '', 'Step ashore', 'class="primary"')}
+      ${control('undo-rope', '', 'Undo swap', ropeHistory.length ? '' : 'disabled')}</div>`;
 }
 function signalPuzzle() {
   if (waitingToCross()) return ferryPuzzle();
@@ -199,71 +182,61 @@ function signalPuzzle() {
       ${control('hear-reply', '', 'Hear reply again')}
       ${control('finish-signal', '', 'Keep the line open', 'class="primary"')}</section>` : ''}`;
 }
-function openings(i) {
-  return pipeShapes[i].map(side => (side + state.play.pipes[i]) % 4);
+function turnShadow(cell, turns) {
+  for (let i = 0; i < turns; i++) cell = (cell % 5) * 5 + 4 - Math.floor(cell / 5);
+  return cell;
 }
-function pipeFlow() {
-  const reached = new Set();
-  if (!openings(0).includes(3)) return reached;
-  const pending = [0];
-  while (pending.length) {
-    const index = pending.pop();
-    if (reached.has(index)) continue;
-    reached.add(index);
-    for (const side of openings(index)) {
-      if ((side === 1 && index % 3 === 2) || (side === 3 && index % 3 === 0)) continue;
-      const next = index + [-3, 1, 3, -1][side];
-      if (pipeShapes[next] && openings(next).includes((side + 2) % 4)) pending.push(next);
-    }
-  }
-  return reached;
+function shadowState() {
+  const [amber, blue] = shadowPieces.map((piece, i) => new Set(piece.map(cell => turnShadow(cell, state.play.shadows[i]))));
+  const overlap = [...amber].some(cell => blue.has(cell));
+  const covered = [...shadowOutline].filter(cell => amber.has(cell) || blue.has(cell)).length;
+  return { amber, blue, covered, matches: !overlap && covered === shadowOutline.size };
 }
-function pipePuzzle() {
-  return `<section class="paper"><p>${t("Turn the stone channels to carry the signal from the inlet at <strong>A’s left edge</strong> to the outlet at <strong>I’s right edge</strong>. Connected tubes light up. Press the test button to send a knock.")}</p></section>
-    ${pipeBoard()}
-    <div class="actions">${control('test-line', '', 'Send a knock through', 'class="primary"')}</div>`;
+function shadowPuzzle() {
+  const { amber, blue, covered, matches } = shadowState();
+  return `<section class="paper"><p>${t('Turn the two fragments until their shadows fill the key on the stone. A red patch marks an overlap or a shadow outside the outline.')}</p></section>
+    <div class="shadow-frame" aria-hidden="true">${Array.from({ length: 25 }, (_, cell) => {
+      const a = amber.has(cell);
+      const b = blue.has(cell);
+      const outline = shadowOutline.has(cell);
+      return `<span class="${outline ? 'socket' : ''} ${a ? 'amber' : ''} ${b ? 'blue' : ''} ${a && b || (a || b) && !outline ? 'misfit' : ''}"></span>`;
+    }).join('')}</div>
+    <div class="shadow-actions">
+      ${control('turn-shadow', 0, 'Turn amber fragment')}
+      ${control('turn-shadow', 1, 'Turn blue fragment')}
+    </div>
+    <p role="status" class="puzzle-counter">${matches ? t('The key is whole.') : t('Outline covered: {count} of {total}', { count: covered, total: shadowOutline.size })}</p>
+    <div class="actions">${matches ? control('lift-shadow-lock', '', 'Open the shadow lock', 'class="primary"') : ''}</div>`;
 }
-function pipeBoard(solved = false) {
-  const flow = [...pipeFlow()];
-  return `<div class="pipe-grid ${solved ? 'signal-sent' : ''}" aria-label="${t('Speaking pipes')}">${pipeShapes.map((_, i) => {
-    const sides = openings(i);
-    const position = flow.indexOf(i);
-    const label = t('Tube {letter}, open {directions}{connected}', {
-      letter: letters[i],
-      directions: t('{first} and {second}', { first: t(directions[sides[0]]), second: t(directions[sides[1]]) }),
-      connected: position >= 0 ? t(', connected') : ''
-    });
-    return control('rotate', i,
-      `<span class="tube-id">${letters[i]}</span><span class="pipe-icon" aria-hidden="true">${sides.map(side => `<i class="${directions[side]}"></i>`).join('')}</span>`,
-      `aria-label="${label}" class="pipe-tile ${position >= 0 ? 'flow' : ''}" style="--travel:${position * 95}ms" ${solved ? 'disabled' : ''}`);
-  }).join('')}</div>`;
+function sharedStep(place, path, direction) {
+  const row = Math.floor(place / 4);
+  const column = place % 4;
+  const nextRow = row + [-1, 0, 1, 0][direction];
+  const nextColumn = column + [0, 1, 0, -1][direction];
+  const destination = nextRow * 4 + nextColumn;
+  if (nextRow < 0 || nextRow > 3 || nextColumn < 0 || nextColumn > 3 || path[destination] === '#') return place;
+  return destination;
 }
-function canCross(from, to, other) {
-  if (!corridors.some(edge => edge.includes(from) && edge.includes(to)) || from === to) return false;
-  if ([from, to].includes(2) && [from, to].includes(3)) return other === 1;
-  if ([from, to].includes(1) && [from, to].includes(3)) return other === 4;
-  return true;
+function atBothExits() {
+  return state.play.travellersTogether.every((place, i) => place === exits[i]);
 }
 function stairPuzzle() {
-  const { travellers, active, moves } = state.play;
+  const { travellersTogether, stepHistory } = state.play;
   const names = ['You', 'Mira'];
-  const targets = places.map((_, i) => i).filter(i => canCross(travellers[active], i, travellers[1 - active]));
-  const bellHeld = travellers.includes(1);
-  const lampHeld = travellers.includes(4);
-  return `<section class="paper"><p>${t("Choose a traveller, then tap a highlighted room to move them. The <strong>bell plate</strong> holds the shutter open. The <strong>lamp plate</strong> lights a shortcut. Step off a plate and it releases.")}</p>
-      <details><summary>${t("Read the stair plan")}</summary><p>${t("Landing connects to Bell plate and Shutter. Shutter connects to Gallery while Bell plate is held. Gallery connects to Lamp plate and Tunnel. Bell plate connects directly to Gallery while Lamp plate is held.")}</p></details></section>
-    <div class="travellers" aria-label="${t('Choose who to move')}">${names.map((name, i) => control('traveller', i, `<strong>${t(name)}</strong><br>${t(places[travellers[i]])}`, `aria-pressed="${i === active}"`)).join('')}</div>
-    <div class="mechanisms" aria-live="polite"><span class="${bellHeld ? 'engaged' : ''}">${t(bellHeld ? 'Shutter open' : 'Shutter closed')}</span><span class="${lampHeld ? 'engaged' : ''}">${t(lampHeld ? 'Shortcut lit' : 'Shortcut dark')}</span></div>
-    <div class="stairs-map" aria-label="${t('Stair plan')}">
-      ${places.map((place, index) => {
-        const content = `<strong>${t(place)}</strong>${travellers.map((position, i) => position === index ? `<span class="traveller-marker ${i === active ? 'active' : ''}">${t(names[i])}</span>` : '').join('')}`;
-        const card = `stair-place ${travellers.includes(index) ? 'occupied' : ''}`;
-        return targets.includes(index)
-          ? control('walk', index, content, `class="${card} reachable" aria-label="${t(place)}"`)
-          : `<div class="${card}">${content}</div>`;
-      }).join('')}
-    </div>
-    <div class="actions">${control('undo', '', 'Undo move', moves.length ? '' : 'disabled')}</div>`;
+  return `<section class="paper"><p>${t('Choose a direction to move both travellers. If one meets a wall, only the other moves. Get both to the golden exits at the same time.')}</p></section>
+    <div class="paired-paths">${paths.map((path, i) => `<section class="path-panel">
+      <h2>${t(names[i])}</h2>
+      <div class="path-grid" aria-hidden="true">${[...path].map((cell, j) => `<span class="${cell === '#' ? 'wall' : ''} ${cell === 'D' ? 'door-mark' : ''} ${j === travellersTogether[i] ? 'walker' : ''}">${j === travellersTogether[i] ? '●' : cell === 'D' ? '◈' : ''}</span>`).join('')}</div>
+      <p class="path-location">${t('Row {row}, column {column}', { row: Math.floor(travellersTogether[i] / 4) + 1, column: travellersTogether[i] % 4 + 1 })}</p></section>`).join('')}</div>
+    <div class="step-pad" aria-label="${t('Move together')}">${['↑', '→', '↓', '←'].map((symbol, i) => {
+      const next = travellersTogether.map((place, traveller) => sharedStep(place, paths[traveller], i));
+      const moving = next.map((place, traveller) => place !== travellersTogether[traveller]);
+      const label = moving[0] && moving[1] ? 'Move {direction}: both travellers'
+        : moving[0] ? 'Move {direction}: only you' : moving[1] ? 'Move {direction}: only Mira' : 'Move {direction}: blocked';
+      return control('step-together', i, symbol, `aria-label="${t(label, { direction: t(directions[i]) })}" ${!moving.some(Boolean) ? 'disabled' : ''}`);
+    }).join('')}</div>
+    <div class="actions">${atBothExits() ? control('leave-gates', '', 'Pass through together', 'class="primary"') : ''}
+      ${control('undo-step', '', 'Undo move', stepHistory.length ? '' : 'disabled')}</div>`;
 }
 function lanternPuzzle() {
   const { lanterns, lanternHistory } = state.play;
@@ -314,7 +287,7 @@ function passagePuzzle() {
       <div class="actions">${control('knock', i, t(heard.includes(i) ? 'Knock again at {gate}' : 'Knock at {gate}', { gate: t(name) }))}
       ${heard.includes(i) ? control('gate', i, t('Take {gate}', { gate: t(name) }), 'class="primary"') : ''}</div></section>`).join('')}</div></section>`;
 }
-const puzzleScreens = [boxPuzzle, signalPuzzle, pipePuzzle, stairPuzzle, passagePuzzle];
+const puzzleScreens = [boxPuzzle, signalPuzzle, shadowPuzzle, stairPuzzle, passagePuzzle];
 
 function playRhythm(pattern) {
   if (!state.sound) return;
@@ -342,26 +315,24 @@ function puzzleAction(action, value) {
       if (index === 2) return 'complete';
       p.opened.push(index);
       return 'render';
-    case 'row-ferry': {
-      const boat = p.ferryPath.at(-1);
-      if (!nextStroke(boat, index)) return;
-      const destination = riverDestination(index);
-      if (destination === null) return 'Rocks block the ferry here. Choose a different stroke.';
-      p.ferryPath.push(destination);
-      if (destination === ferryLanding) {
-        chime([330, 440, 550]);
-        return 'render';
-      }
-      if (![...river].some((_, cell) => nextStroke(destination, cell) && riverDestination(cell) !== null)) {
-        return 'There’s no way forward from here. Undo the last stroke and try another route.';
+    case 'swap-rope':
+      if (p.ropeSelection === null) {
+        p.ropeSelection = index;
+      } else {
+        if (p.ropeSelection !== index) {
+          p.ropeHistory.push([...p.ropes]);
+          [p.ropes[p.ropeSelection], p.ropes[index]] = [p.ropes[index], p.ropes[p.ropeSelection]];
+          if (!crossedRopes(p.ropes)) chime([330, 440, 550]);
+        }
+        p.ropeSelection = null;
       }
       return 'render';
-    }
-    case 'undo-ferry':
-      if (p.ferryPath.length > 1) p.ferryPath.pop();
+    case 'undo-rope':
+      if (p.ropeHistory.length) p.ropes = p.ropeHistory.pop();
+      p.ropeSelection = null;
       return 'render';
     case 'cross':
-      if (p.ferryPath.at(-1) !== ferryLanding) return;
+      if (crossedRopes(p.ropes)) return;
       p.crossed = true;
       return 'render';
     case 'beat':
@@ -382,33 +353,27 @@ function puzzleAction(action, value) {
     case 'finish-signal':
       if (p.response === reply) return 'complete';
       return;
-    case 'rotate':
-      p.pipes[index] = (p.pipes[index] + 1) % 4;
+    case 'turn-shadow':
+      p.shadows[index] = (p.shadows[index] + 1) % 4;
+      if (shadowState().matches) chime([294, 392, 587]);
       return 'render';
-    case 'test-line': {
-      const flow = pipeFlow();
-      if (flow.size === 9 && openings(8).includes(1)) {
-        playRhythm(reply);
-        return 'complete';
-      }
-      return flow.size ? 'The knock gets partway and stops. Follow the lit tubes to the break.' : 'No air enters the first tube. It needs an opening facing left.';
-    }
-    case 'traveller':
-      p.active = index;
-      return 'render';
-    case 'walk':
-      if (!canCross(p.travellers[p.active], index, p.travellers[1 - p.active])) return;
-      p.moves.push({ travellers: [...p.travellers], active: p.active });
-      p.travellers[p.active] = index;
-      return p.travellers.every(position => position === 5) ? 'complete' : 'render';
-    case 'undo': {
-      const previous = p.moves.pop();
-      if (previous) {
-        p.travellers = previous.travellers;
-        p.active = previous.active;
-      }
+    case 'lift-shadow-lock':
+      if (shadowState().matches) return 'complete';
+      return;
+    case 'step-together': {
+      const next = p.travellersTogether.map((place, traveller) => sharedStep(place, paths[traveller], index));
+      if (next.every((place, i) => place === p.travellersTogether[i])) return;
+      p.stepHistory.push([...p.travellersTogether]);
+      p.travellersTogether = next;
+      if (atBothExits()) chime([330, 440, 550]);
       return 'render';
     }
+    case 'undo-step':
+      if (p.stepHistory.length) p.travellersTogether = p.stepHistory.pop();
+      return 'render';
+    case 'leave-gates':
+      if (atBothExits()) return 'complete';
+      return;
     case 'lamp':
       p.lanternHistory.push(p.lanterns);
       p.lanterns ^= lanternMasks[index];

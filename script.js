@@ -191,7 +191,6 @@ function stageScreen() {
       </header>
       <div class="puzzle-surface">${solved ? `<section class="success" tabindex="-1"><h2>${t("File complete")}</h2>
         ${index === 0 ? '<span class="brass-pass" aria-hidden="true">◇</span>' : ''}
-        ${index === 2 ? pipeBoard(true) : ''}
         <p>${t(stage.explanation)}</p><p><strong>${t("Journal entry.")}</strong> ${t(stage.clue)}</p>
         <button class="primary" data-action="next">${t(index === 4 ? 'Read the restored page' : 'Open the next file')}</button></section>`
       : `<div id="puzzle" class="form">${puzzleContent(index)}</div>`}</div>
@@ -207,18 +206,17 @@ function refreshPuzzle(button, message = '') {
   const sameControl = [...main.querySelectorAll('[data-action]')].find(control =>
     !control.disabled && control.dataset.action === button.dataset.action &&
     control.dataset.value === button.dataset.value);
-  const nextAction = { 'row-ferry': 'row-ferry', 'enter-passage': 'knock', cross: 'beat', beat: 'send', send: 'hear-reply', walk: 'walk', gate: 'knock', look: 'gate' }[button.dataset.action];
+  const nextAction = { 'enter-passage': 'knock', cross: 'beat', beat: 'send', send: 'hear-reply', 'step-together': 'step-together', gate: 'knock', look: 'gate' }[button.dataset.action];
   const fallback = (nextAction && puzzle.querySelector(`[data-action="${nextAction}"]:not(:disabled)`))
     || puzzle.querySelector('button:not(:disabled)');
   const effectTarget = {
     beat: '.signal-board',
     send: message ? '.signal-board' : '.signal-board + .paper',
     knock: `.gate:nth-child(${Number(button.dataset.value) + 1})`,
-    listen: '.listening-result + .gates .gate:nth-child(2)',
-    'test-line': '.pipe-grid'
+    listen: '.listening-result + .gates .gate:nth-child(2)'
   }[button.dataset.action];
   if (effectTarget) puzzle.querySelector(effectTarget)?.classList.add('is-playing');
-  if (['row-ferry', 'cross', 'send', 'test-line', 'walk', 'knock', 'listen', 'gate', 'forward'].includes(button.dataset.action)) {
+  if (['swap-rope', 'cross', 'send', 'turn-shadow', 'step-together', 'knock', 'listen', 'gate', 'forward'].includes(button.dataset.action)) {
     const scene = world.firstElementChild;
     const effect = button.dataset.action === 'cross' ? 'scene-cross' : 'scene-response';
     scene.classList.remove(effect);
