@@ -1,8 +1,9 @@
 'use strict';
 
 const storageKey = 'unfinished-story-v2';
-const fresh = (sound = false) => ({
-  started: false, stage: 0, completed: 0, sound,
+const postcardCode = '163281';
+const fresh = (sound = false, admitted = false) => ({
+  admitted, started: false, stage: 0, completed: 0, sound,
   hints: [0, 0, 0, 0, 0], play: freshPuzzles()
 });
 let storageAvailable = true;
@@ -42,8 +43,9 @@ function save() {
 function updateBar() {
   sound.textContent = state.sound ? 'Sound on' : 'Sound off';
   sound.setAttribute('aria-pressed', String(state.sound));
-  journal.hidden = restart.hidden = !state.started;
-  saveStatus.textContent = !state.started ? '' : storageAvailable
+  const playing = state.admitted && state.started;
+  journal.hidden = restart.hidden = !playing;
+  saveStatus.textContent = !playing ? '' : storageAvailable
     ? 'Progress saved on this device' : 'Progress available for this session';
 }
 function chime(notes) {
@@ -99,6 +101,26 @@ function showWorld(place) {
 
 function welcome() {
   showWorld('welcome');
+  if (!state.admitted) {
+    main.innerHTML = `
+      <section class="welcome">
+        <div class="welcome-copy">
+          <span class="kicker">The dispatch archive</span>
+          <h1 tabindex="-1">The Unfinished Story</h1>
+          <form id="postcard-entry" class="entry-card" novalidate>
+            <label for="postcard-code">Postcard code</label>
+            <p id="entry-instructions">Enter the six digits on your postcard.</p>
+            <div class="entry-controls">
+              <input id="postcard-code" name="postcard-code" type="text" inputmode="numeric" autocomplete="off"
+                maxlength="12" enterkeyhint="go" aria-describedby="entry-instructions entry-feedback" required>
+              <button type="submit" class="primary">Unlock the story</button>
+            </div>
+            <p class="feedback" id="entry-feedback" role="status"></p>
+          </form>
+        </div>
+      </section>`;
+    return;
+  }
   main.innerHTML = `
     <section class="welcome">
       <div class="welcome-copy">
@@ -230,6 +252,7 @@ function reveal(complete) {
   headingFocus();
 }
 function openStage(index) {
+  if (!state.admitted) return;
   state.stage = index;
   save();
   stageScreen();
@@ -240,9 +263,35 @@ function showDialog(title, content) {
   drawerContent.innerHTML = content;
   drawer.showModal();
 }
+main.addEventListener('submit', event => {
+  if (event.target.id !== 'postcard-entry') return;
+  event.preventDefault();
+  const input = event.target.elements['postcard-code'];
+  const code = input.value.replace(/[\s-]/g, '');
+  if (code !== postcardCode) {
+    const feedback = document.querySelector('#entry-feedback');
+    feedback.textContent = /^\d{6}$/.test(code)
+      ? 'That code doesn’t match. Check the digits on your postcard.'
+      : 'Enter all six digits from your postcard.';
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+    return;
+  }
+  state.admitted = true;
+  save();
+  welcome();
+  headingFocus();
+});
+
+main.addEventListener('input', event => {
+  if (event.target.id !== 'postcard-code') return;
+  event.target.removeAttribute('aria-invalid');
+  document.querySelector('#entry-feedback').textContent = '';
+});
+
 main.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
-  if (!button) return;
+  if (!button || !state.admitted) return;
   const { action, value } = button.dataset;
   switch (action) {
     case 'start':
@@ -328,7 +377,7 @@ restart.addEventListener('click', () => {
   showDialog('Restart investigation?', '<p>This clears the clues, hints and puzzle progress saved on this device.</p><button class="primary" id="confirm-restart">Clear progress and restart</button>');
   document.querySelector('#confirm-restart').addEventListener('click', () => {
     drawer.close();
-    state = fresh(state.sound);
+    state = fresh(state.sound, state.admitted);
     save();
     welcome();
     headingFocus();

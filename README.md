@@ -2,6 +2,10 @@
 
 An anonymous dispatch leads to five sealed case files. Inspect locked boxes, send signals through the wall and help two travellers find a way through the dark. The investigation journal keeps track of what you discover and lets you replay signals.
 
+## Postcard entry
+
+Write the game link and the six-digit entry code on the postcard. The code is checked in the browser, and each browser remembers admission alongside progress.
+
 ## Play offline
 
 Keep the project files and the `scenery/` folder together, then open `index.html` in a modern browser. The scenery and reveal photograph are bundled as WebP and work offline. The in-game Photo credits list the originals, photographers and Creative Commons licence. No installation or build is required. Progress and the sound preference are stored in the current browser. Use the same browser and address to resume.

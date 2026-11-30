@@ -410,3 +410,22 @@ details.paper { padding-block: .1rem; }
   .gift-stub::before { top: -.4rem; }
   .gift-stub::after { top: auto; bottom: -.4rem; right: auto; }
 }
+
+.entry-card {
+  max-width: 32rem; padding: clamp(.9rem, 3.8vw, 1.4rem);
+  border: 1px solid #b791695c; border-radius: .4rem;
+  background: linear-gradient(135deg, #211724f5, #15121bf5);
+  box-shadow: 0 .8rem 1.8rem #09060c8c;
+}
+.entry-card label { display: block; color: #ffe4c4; font: 1.3rem/1.15 var(--serif); }
+.entry-card #entry-instructions { color: #e4d1c7; margin: .3rem 0 .85rem; }
+.entry-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .55rem; }
+.entry-controls input {
+  min-width: 0; width: 100%; min-height: 3.25rem; padding: .45rem .65rem;
+  border: 1px solid #8e736f; border-radius: .3rem; background: #100d17;
+  color: #fff1db; font: 1.15rem var(--mono); letter-spacing: .14em;
+}
+.entry-controls input[aria-invalid="true"] { border-color: #e1949b; }
+@media (max-width: 23rem) {
+  .entry-controls { grid-template-columns: 1fr; }
+}
