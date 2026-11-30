@@ -2,6 +2,8 @@
 
 An anonymous dispatch leads to five sealed case files. Inspect locked boxes, send signals through the wall and help two travellers find a way through the dark. The investigation journal keeps track of what you discover and lets you replay signals.
 
+The language picker offers English, Български and 简体中文. Language changes apply immediately, and the browser remembers the selection.
+
 ## Postcard entry
 
 Write the game link and the six-digit entry code on the postcard. The code is checked in the browser, and each browser remembers admission alongside progress.

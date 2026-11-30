@@ -6,15 +6,19 @@
 <meta name="description" content="An anonymous note. Five sealed case files. A story waiting to be finished.">
 <meta name="robots" content="noindex, nofollow">
 <title>The Unfinished Story</title>
-<link rel="stylesheet" href="./style.css?v=bd7a4f8dd077">
-<script defer src="./puzzles.js?v=7c71a3e0e88d"></script>
-<script defer src="./script.js?v=2d9b04fcf996"></script>
+<link rel="stylesheet" href="./style.css?v=54d5abb0b3bb">
+<script defer src="./languages.js?v=68e928cf5f15"></script>
+<script defer src="./puzzles.js?v=b7f6a47305e0"></script>
+<script defer src="./script.js?v=6e236609c789"></script>
 </head>
 <body>
 <div id="world" aria-hidden="true"></div>
 <header class="bar">
-  <span class="brand"><span class="brand-icon" aria-hidden="true">◇</span> The Unfinished Story</span>
-  <div class="tools"><button id="sound" aria-pressed="false">Sound off</button><button id="journal" hidden>Journal</button></div>
+  <span class="brand"><span class="brand-icon" aria-hidden="true">◇</span> <span class="brand-name">The Unfinished Story</span></span>
+  <div class="tools"><select id="language" aria-label="Language">
+    <option value="en" lang="en">English</option><option value="bg" lang="bg">Български</option>
+    <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+  </select><button id="sound" aria-pressed="false">Sound off</button><button id="journal" hidden>Journal</button></div>
 </header>
 <main id="main"></main>
 <footer><span id="save-status"></span><div class="footer-actions"><button id="photo-credits">Photo credits</button><button id="restart" hidden>Restart case</button></div></footer>

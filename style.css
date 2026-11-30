@@ -429,3 +429,19 @@ details.paper { padding-block: .1rem; }
 @media (max-width: 23rem) {
   .entry-controls { grid-template-columns: 1fr; }
 }
+
+.bar { flex-wrap: wrap; }
+.brand { flex: 1 0 auto; }
+#language {
+  min-height: 44px; min-width: 7.2rem; appearance: none;
+  padding: .5rem 1.6rem .5rem .6rem; border: 1px solid #78625b; border-radius: .3rem;
+  color: var(--ink); font: .875rem/1.2 system-ui, sans-serif;
+  background: linear-gradient(45deg, transparent 50%, #e0ad9b 51%) calc(100% - 13px) 52% / 5px 5px no-repeat,
+    linear-gradient(135deg, #e0ad9b 50%, transparent 51%) calc(100% - 8px) 52% / 5px 5px no-repeat, #201720;
+}
+html[lang="bg"] .welcome h1 { max-width: 17ch; overflow-wrap: anywhere; }
+html[lang="zh-Hans"] .welcome h1 { max-width: none; }
+@media (max-width: 39rem) {
+  .bar .tools { flex-wrap: wrap; }
+  .welcome { padding-top: clamp(7rem, 22svh, 16rem); }
+}

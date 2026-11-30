@@ -86,40 +86,40 @@ function freshPuzzles() {
   };
 }
 function control(action, value, label, extra = '') {
-  return `<button type="button" data-action="${action}" data-value="${value}" ${extra}>${label}</button>`;
+  return `<button type="button" data-action="${action}" data-value="${value}" ${extra}>${t(label)}</button>`;
 }
 function beats(pattern) {
   let delay = 0;
   return `<span class="beats">${[...pattern].map(beat => {
     const duration = beat === 'L' ? .28 : .09;
-    const mark = `<span class="beat ${beat === 'S' ? 'short' : 'long'}" style="--delay:${delay.toFixed(2)}s;--duration:${duration}s">${beat === 'S' ? 'Short' : 'Long'}</span>`;
+    const mark = `<span class="beat ${beat === 'S' ? 'short' : 'long'}" style="--delay:${delay.toFixed(2)}s;--duration:${duration}s">${t(beat === 'S' ? 'Short' : 'Long')}</span>`;
     delay += duration + .12;
     return mark;
   }).join(' ')}</span>`;
 }
 function boxPuzzle() {
   return `<div class="evidence">
-    <section class="paper"><span class="kicker">Mira’s postcard</span>
-    <p>“Exactly one box holds my pass. Exactly two tags tell the truth. Work out where I put it before you open anything.”</p></section></div>
-    <p>Mark the tags as you test a theory, then select the box you want to open.</p>
+    <section class="paper"><span class="kicker">${t("Mira’s postcard")}</span>
+    <p>${t("“Exactly one box holds my pass. Exactly two tags tell the truth. Work out where I put it before you open anything.”")}</p></section></div>
+    <p>${t("Mark the tags as you test a theory, then select the box you want to open.")}</p>
     <div class="box-grid">${boxes.map((box, i) => {
       const mark = ['Unmarked', 'True', 'False'][state.play.boxMarks[i] || 0];
       return `<section class="box-card ${state.play.box === i ? 'selected' : ''}">
-      ${control('inspect', i, `<span class="box-art ${state.play.opened.includes(i) ? 'opened' : ''}" aria-hidden="true"><i></i></span>${box.name}`, `aria-pressed="${state.play.box === i}"`)}
-      <p class="claim-tag">${box.claim}</p>
-      ${control('mark-tag', i, mark, `class="mark-tag" aria-label="Mark ${box.name} claim, currently ${mark.toLowerCase()}" title="Cycle your note: unmarked, true, false"`)}
+      ${control('inspect', i, `<span class="box-art ${state.play.opened.includes(i) ? 'opened' : ''}" aria-hidden="true"><i></i></span>${t(box.name)}`, `aria-pressed="${state.play.box === i}"`)}
+      <p class="claim-tag">${t(box.claim)}</p>
+      ${control('mark-tag', i, mark, `class="mark-tag" aria-label="${t('Mark {box} claim, currently {mark}', { box: t(box.name), mark: t(mark).toLowerCase() })}" title="${t('Cycle your note: unmarked, true, false')}"`)}
       ${state.play.box === i ? `
-        ${state.play.opened.includes(i) ? `<p class="box-result">${box.wrong}</p>` : control('open-box', i, `Open ${box.name.toLowerCase()}`, 'class="primary"')}` : ''}
+        ${state.play.opened.includes(i) ? `<p class="box-result">${t(box.wrong)}</p>` : control('open-box', i, t('Open {box}', { box: t(box.name).toLowerCase() }), 'class="primary"')}` : ''}
     </section>`;
     }).join('')}</div>`;
 }
 function signalPuzzle() {
   const { crossed, rhythm, response } = state.play;
-  if (!crossed && !rhythm && !response) return `<section class="paper"><span class="kicker">The crossing</span>
-    <p>The ferryman holds out his hand. When he sees the pass, he pushes the boat out into the dark.</p>
+  if (!crossed && !rhythm && !response) return `<section class="paper"><span class="kicker">${t("The crossing")}</span>
+    <p>${t("The ferryman holds out his hand. When he sees the pass, he pushes the boat out into the dark.")}</p>
     ${control('cross', '', 'Cross the water', 'class="primary"')}</section>`;
-  return `<section class="paper"><span class="kicker">The landing</span><p>Knock on the stone using the signal engraved on Mira’s pass. The wood on this side will carry it to her.</p></section>
-    <div class="signal-board"><span class="diaphragm" aria-hidden="true"></span><p>Your signal</p>${rhythm ? beats(rhythm) : '<p class="muted">No knocks yet.</p>'}
+  return `<section class="paper"><span class="kicker">${t("The landing")}</span><p>${t("Knock on the stone using the signal engraved on Mira’s pass. The wood on this side will carry it to her.")}</p></section>
+    <div class="signal-board"><span class="diaphragm" aria-hidden="true"></span><p>${t("Your signal")}</p>${rhythm ? beats(rhythm) : `<p class="muted">${t("No knocks yet.")}</p>`}
       <div class="actions">
         ${control('beat', 'S', 'Tap · short', rhythm.length >= 3 ? 'disabled' : '')}
         ${control('beat', 'L', 'Hold · long', rhythm.length >= 3 ? 'disabled' : '')}
@@ -127,8 +127,8 @@ function signalPuzzle() {
         ${control('send', '', 'Send signal', 'class="primary"')}
       </div>
     </div>
-    ${response ? `<section class="paper"><h2>From the other side</h2>${beats(response)}
-      <p>“You came. I thought you might.” Mira pauses. “I’ll wait for you to knock before I answer. The walls remember voices here. Sometimes they give them back.”</p>
+    ${response ? `<section class="paper"><h2>${t("From the other side")}</h2>${beats(response)}
+      <p>${t("“You came. I thought you might.” Mira pauses. “I’ll wait for you to knock before I answer. The walls remember voices here. Sometimes they give them back.”")}</p>
       ${control('hear-reply', '', 'Hear reply again')}
       ${control('finish-signal', '', 'Keep the line open', 'class="primary"')}</section>` : ''}`;
 }
@@ -152,16 +152,20 @@ function pipeFlow() {
   return reached;
 }
 function pipePuzzle() {
-  return `<section class="paper"><p>Turn the stone channels to carry the signal from the inlet at <strong>A’s left edge</strong> to the outlet at <strong>I’s right edge</strong>. Connected tubes light up. Press the test button to send a knock.</p></section>
+  return `<section class="paper"><p>${t("Turn the stone channels to carry the signal from the inlet at <strong>A’s left edge</strong> to the outlet at <strong>I’s right edge</strong>. Connected tubes light up. Press the test button to send a knock.")}</p></section>
     ${pipeBoard()}
     <div class="actions">${control('test-line', '', 'Send a knock through', 'class="primary"')}</div>`;
 }
 function pipeBoard(solved = false) {
   const flow = [...pipeFlow()];
-  return `<div class="pipe-grid ${solved ? 'signal-sent' : ''}" aria-label="Speaking pipes">${pipeShapes.map((_, i) => {
+  return `<div class="pipe-grid ${solved ? 'signal-sent' : ''}" aria-label="${t('Speaking pipes')}">${pipeShapes.map((_, i) => {
     const sides = openings(i);
     const position = flow.indexOf(i);
-    const label = `Tube ${letters[i]}, open ${sides.map(side => directions[side]).join(' and ')}${position >= 0 ? ', connected' : ''}`;
+    const label = t('Tube {letter}, open {directions}{connected}', {
+      letter: letters[i],
+      directions: t('{first} and {second}', { first: t(directions[sides[0]]), second: t(directions[sides[1]]) }),
+      connected: position >= 0 ? t(', connected') : ''
+    });
     return control('rotate', i,
       `<span class="tube-id">${letters[i]}</span><span class="pipe-icon" aria-hidden="true">${sides.map(side => `<i class="${directions[side]}"></i>`).join('')}</span>`,
       `aria-label="${label}" class="pipe-tile ${position >= 0 ? 'flow' : ''}" style="--travel:${position * 95}ms" ${solved ? 'disabled' : ''}`);
@@ -179,16 +183,16 @@ function stairPuzzle() {
   const targets = places.map((_, i) => i).filter(i => canCross(travellers[active], i, travellers[1 - active]));
   const bellHeld = travellers.includes(1);
   const lampHeld = travellers.includes(4);
-  return `<section class="paper"><p>Choose a traveller, then tap a highlighted room to move them. The <strong>bell plate</strong> holds the shutter open. The <strong>lamp plate</strong> lights a shortcut. Step off a plate and it releases.</p>
-      <details><summary>Read the stair plan</summary><p>Landing connects to Bell plate and Shutter. Shutter connects to Gallery while Bell plate is held. Gallery connects to Lamp plate and Tunnel. Bell plate connects directly to Gallery while Lamp plate is held.</p></details></section>
-    <div class="travellers" aria-label="Choose who to move">${names.map((name, i) => control('traveller', i, `<strong>${name}</strong><br>${places[travellers[i]]}`, `aria-pressed="${i === active}"`)).join('')}</div>
-    <div class="mechanisms" aria-live="polite"><span class="${bellHeld ? 'engaged' : ''}">Shutter ${bellHeld ? 'open' : 'closed'}</span><span class="${lampHeld ? 'engaged' : ''}">Shortcut ${lampHeld ? 'lit' : 'dark'}</span></div>
-    <div class="stairs-map" aria-label="Stair plan">
+  return `<section class="paper"><p>${t("Choose a traveller, then tap a highlighted room to move them. The <strong>bell plate</strong> holds the shutter open. The <strong>lamp plate</strong> lights a shortcut. Step off a plate and it releases.")}</p>
+      <details><summary>${t("Read the stair plan")}</summary><p>${t("Landing connects to Bell plate and Shutter. Shutter connects to Gallery while Bell plate is held. Gallery connects to Lamp plate and Tunnel. Bell plate connects directly to Gallery while Lamp plate is held.")}</p></details></section>
+    <div class="travellers" aria-label="${t('Choose who to move')}">${names.map((name, i) => control('traveller', i, `<strong>${t(name)}</strong><br>${t(places[travellers[i]])}`, `aria-pressed="${i === active}"`)).join('')}</div>
+    <div class="mechanisms" aria-live="polite"><span class="${bellHeld ? 'engaged' : ''}">${t(bellHeld ? 'Shutter open' : 'Shutter closed')}</span><span class="${lampHeld ? 'engaged' : ''}">${t(lampHeld ? 'Shortcut lit' : 'Shortcut dark')}</span></div>
+    <div class="stairs-map" aria-label="${t('Stair plan')}">
       ${places.map((place, index) => {
-        const content = `<strong>${place}</strong>${travellers.map((position, i) => position === index ? `<span class="traveller-marker ${i === active ? 'active' : ''}">${names[i]}</span>` : '').join('')}`;
+        const content = `<strong>${t(place)}</strong>${travellers.map((position, i) => position === index ? `<span class="traveller-marker ${i === active ? 'active' : ''}">${t(names[i])}</span>` : '').join('')}`;
         const card = `stair-place ${travellers.includes(index) ? 'occupied' : ''}`;
         return targets.includes(index)
-          ? control('walk', index, content, `class="${card} reachable" aria-label="${place}"`)
+          ? control('walk', index, content, `class="${card} reachable" aria-label="${t(place)}"`)
           : `<div class="${card}">${content}</div>`;
       }).join('')}
     </div>
@@ -204,8 +208,8 @@ function passagePuzzle() {
       'Daylight reaches your hands. Mira is still on the last stair. One more step will give her room to come through.'
     ];
     return `<section class="threshold ascent ascent-${ascent}">
-      <h2>${['The first step', 'The silence', 'Daylight'][ascent]}</h2>
-      <p role="status">${steps[ascent]}</p>
+      <h2>${t(['The first step', 'The silence', 'Daylight'][ascent])}</h2>
+      <p role="status">${t(steps[ascent])}</p>
       ${ascent === 0 ? beats(reply) : ''}
       <div class="actions">
         ${control('forward', '', ascent === 2 ? 'Step into daylight' : 'Take another step', 'class="primary"')}
@@ -214,17 +218,17 @@ function passagePuzzle() {
   }
   const scene = chambers[chamber];
   const atBend = chamber === 1;
-  const status = state.play.listened ? '<p class="listening-result">Only the blue tube plays while you stand in silence.</p>' : '';
-  const trail = `<ol class="lantern-trail" aria-label="Progress through the passage">${chambers.map((item, i) => `<li class="${i <= chamber ? 'lit' : ''}" ${i === chamber ? 'aria-current="step"' : ''}>${item.title}</li>`).join('')}</ol>`;
-  return `<section class="threshold">${trail}<h2>${scene.title}</h2>
-    <p>${atBend ? 'Two tubes carry the same rhythm. One plays even if nobody calls. Put your ear to the tubes and wait.' : 'Knock on the speaking tubes. Follow the gate that carries Mira’s reply.'}</p>
+  const status = state.play.listened ? `<p class="listening-result">${t("Only the blue tube plays while you stand in silence.")}</p>` : '';
+  const trail = `<ol class="lantern-trail" aria-label="${t('Progress through the passage')}">${chambers.map((item, i) => `<li class="${i <= chamber ? 'lit' : ''}" ${i === chamber ? 'aria-current="step"' : ''}>${t(item.title)}</li>`).join('')}</ol>`;
+  return `<section class="threshold">${trail}<h2>${t(scene.title)}</h2>
+    <p>${t(atBend ? 'Two tubes carry the same rhythm. One plays even if nobody calls. Put your ear to the tubes and wait.' : 'Knock on the speaking tubes. Follow the gate that carries Mira’s reply.')}</p>
     ${atBend ? control('listen', '', state.play.listened ? 'Listen in silence again' : 'Listen in silence') + status : ''}
     <div class="gates">${scene.routes.map(([name, rhythm, recording], i) => `<section class="gate ${heard.includes(i) ? 'heard' : ''}">
-      <h3>${name}</h3>
-      ${heard.includes(i) || (recording && state.play.listened) ? beats(rhythm) : '<p class="muted">Awaiting a knock.</p>'}
-      ${state.play.listened ? `<p class="quiet-status">${recording ? 'Plays by itself' : 'Silent until you knock'}</p>` : ''}
-      <div class="actions">${control('knock', i, heard.includes(i) ? `Knock again at ${name}` : `Knock at ${name}`)}
-      ${heard.includes(i) ? control('gate', i, `Take ${name}`, 'class="primary"') : ''}</div></section>`).join('')}</div></section>`;
+      <h3>${t(name)}</h3>
+      ${heard.includes(i) || (recording && state.play.listened) ? beats(rhythm) : `<p class="muted">${t("Awaiting a knock.")}</p>`}
+      ${state.play.listened ? `<p class="quiet-status">${t(recording ? 'Plays by itself' : 'Silent until you knock')}</p>` : ''}
+      <div class="actions">${control('knock', i, t(heard.includes(i) ? 'Knock again at {gate}' : 'Knock at {gate}', { gate: t(name) }))}
+      ${heard.includes(i) ? control('gate', i, t('Take {gate}', { gate: t(name) }), 'class="primary"') : ''}</div></section>`).join('')}</div></section>`;
 }
 const puzzleScreens = [boxPuzzle, signalPuzzle, pipePuzzle, stairPuzzle, passagePuzzle];
 
