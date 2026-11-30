@@ -501,18 +501,26 @@ html[lang="zh-Hans"] .welcome h1 { max-width: none; }
 .foreground-mist {
   position: fixed; z-index: 3; inset: 0; overflow: hidden; pointer-events: none;
   opacity: .37;
+  -webkit-mask-image: radial-gradient(ellipse 57% 76% at 50% 50%, #0004 0 36%, #000b 68%, #000 100%);
   mask-image: radial-gradient(ellipse 57% 76% at 50% 50%, #0004 0 36%, #000b 68%, #000 100%);
 }
-.foreground-mist::before {
-  content: ''; position: absolute; inset: 0 -25%;
-  background: var(--mist-texture) center 69% / max(45rem, 106vw) auto no-repeat;
-  animation: foreground-drift 14s linear infinite alternate;
+.mist-bank {
+  position: absolute; top: 62%; left: 50%; width: max(45rem, 106vw);
+  max-width: none; height: auto; display: block;
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform; animation: foreground-drift 14s linear infinite alternate;
 }
 @keyframes foreground-drift {
-  from { transform: translate(-11%, 0); }
-  to { transform: translate(11%, -3%); }
+  from { transform: translate3d(-65%, -48%, 0); }
+  to { transform: translate3d(-35%, -55%, 0); }
 }
 #world[data-place="daylight"] ~ .foreground-mist { opacity: .23; }
+@media (max-width: 48rem) {
+  .foreground-mist { opacity: .5; }
+  .mist-bank { width: max(32rem, 139vw); animation-duration: 8s; }
+  .world-air, .world-mist::after { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mist-bank { will-change: auto; } }
 
 .river-grid, .lantern-board { display: grid; gap: .3rem; margin: .9rem auto .65rem; }
 .river-grid {
