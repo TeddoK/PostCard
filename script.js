@@ -26,6 +26,7 @@ const drawerTitle = document.querySelector('#drawer-title');
 const drawerContent = document.querySelector('#drawer-content');
 const journal = document.querySelector('#journal');
 const restart = document.querySelector('#restart');
+const credits = document.querySelector('#photo-credits');
 const sound = document.querySelector('#sound');
 const saveStatus = document.querySelector('#save-status');
 
@@ -192,12 +193,32 @@ function refreshPuzzle(button, message = '') {
   }
 }
 
+const sceneryPhotos = [
+  ["Vathia, Mani", "Cascafico", "https://commons.wikimedia.org/wiki/File:Vathia.jpg"],
+  ["Stone doorway in Manthyrea", "Timeheritage", "https://commons.wikimedia.org/wiki/File:Village_house_in_Manthyrea.jpg"],
+  ["Glyfada Cave, the Great Ocean Room", "C messier", "https://commons.wikimedia.org/wiki/File:%CE%A3%CF%80%CE%AE%CE%BB%CE%B1%CE%B9%CE%BF_%CE%93%CE%BB%CF%85%CF%86%CE%AC%CE%B4%CE%B1_%CE%94%CE%B9%CF%81%CE%BF%CF%8D_0165.jpg"],
+  ["Melidoni Cave, Crete", "Dietmar Rabich", "https://commons.wikimedia.org/wiki/File:Kreta_%28GR%29%2C_Melidoni%2C_H%C3%B6hle_--_2023_--_8727.jpg"],
+  ["Treasury of Atreus, Mycenae", "Jononmac46", "https://commons.wikimedia.org/wiki/File:Treasury_of_Atreus.jpg"],
+  ["Inside Diros Cave", "Zigomitros Athanasios", "https://commons.wikimedia.org/wiki/File:Inside_of_Cave_Diros.jpg"]
+];
+const venuePhoto = ["Empire Theatre, Liverpool (2018)", "Rodhullandemu", "https://commons.wikimedia.org/wiki/File:Empire_Theatre%2C_Liverpool_2018.jpg"];
+function photoCredit([title, author, source]) {
+  return `<a href="${source}" target="_blank" rel="noopener noreferrer">${title}</a> by ${author}
+    · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>`;
+}
+
 function reveal(complete) {
   showWorld(complete ? 'daylight' : '4');
   main.innerHTML = `<article class="reveal ${complete ? 'curtain-up' : ''}">
     ${complete ? `<span class="kicker">Or perhaps it’s just the beginning.</span>
-      <h1 tabindex="-1">HADESTOWN</h1><p class="subtitle">LIVERPOOL EMPIRE THEATRE</p>
-      <strong class="gift">TWO TICKETS!</strong>
+      <h1 tabindex="-1">HADESTOWN</h1>
+      <figure class="gift-keepsake">
+        <div class="gift-ticket">
+          <img src="./scenery/gift-location.webp?v=fc5964f89427" width="1280" height="809" alt="The exterior of Liverpool Empire Theatre on Lime Street">
+          <div class="gift-stub"><span class="gift-venue">Liverpool Empire Theatre</span><strong class="gift">TWO TICKETS!</strong></div>
+        </div>
+        <figcaption>${photoCredit(venuePhoto)}</figcaption>
+      </figure>
       <div class="personal"><p>Some stories are worth travelling for.</p>
       <p>Get ready for a journey filled with music, love, mythology and a little bit of chaos.</p>
       <p>And don't worry, you won't be making this journey alone.</p>
@@ -295,6 +316,13 @@ journal.addEventListener('click', () => {
     rhythm.classList.add('is-playing');
     playRhythm(reply);
   });
+});
+credits.addEventListener('click', () => {
+  const place = world.dataset.place;
+  const photographs = place === 'daylight' ? [...sceneryPhotos, venuePhoto]
+    : sceneryPhotos.slice(0, place === 'welcome' ? 1 : Number(place) + 2);
+  showDialog('Photo credits', `<ul class="photo-list">${photographs.map(photo => `<li>${photoCredit(photo)}</li>`).join('')}</ul>
+    <p class="muted">Photographs resized and converted to WebP. The game uses cropping and lighting overlays in its scenery.</p>`);
 });
 restart.addEventListener('click', () => {
   showDialog('Restart investigation?', '<p>This clears the clues, hints and puzzle progress saved on this device.</p><button class="primary" id="confirm-restart">Clear progress and restart</button>');
