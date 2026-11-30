@@ -4,6 +4,7 @@
   --muted: #c0c8cc;
   --gold: #dfbd83;
   --line: #3d484c;
+  --mist-texture: url('./scenery/mist.webp?v=e27a50b66cc6');
   --bronze: #523821;
   --serif: Georgia, 'Times New Roman', serif;
   --mono: ui-monospace, Consolas, monospace;
@@ -474,7 +475,7 @@ html[lang="zh-Hans"] .welcome h1 { max-width: none; }
 }
 .world-mist::before, .world-mist::after {
   content: ''; position: absolute; inset: 0 -25%;
-  background: url('./scenery/mist.webp?v=e27a50b66cc6') center 55% / max(52rem, 118vw) auto no-repeat;
+  background: var(--mist-texture) center 55% / max(52rem, 118vw) auto no-repeat;
 }
 .world-mist::before {
   opacity: .72; animation: low-mist 12s linear infinite alternate;
@@ -496,3 +497,19 @@ html[lang="zh-Hans"] .welcome h1 { max-width: none; }
   .entry-welcome { padding-top: clamp(7.3rem, 23svh, 11rem); }
   .entry-welcome .entry-controls { grid-template-columns: 1fr; }
 }
+
+.foreground-mist {
+  position: fixed; z-index: 3; inset: 0; overflow: hidden; pointer-events: none;
+  opacity: .37;
+  mask-image: radial-gradient(ellipse 57% 76% at 50% 50%, #0004 0 36%, #000b 68%, #000 100%);
+}
+.foreground-mist::before {
+  content: ''; position: absolute; inset: 0 -25%;
+  background: var(--mist-texture) center 69% / max(45rem, 106vw) auto no-repeat;
+  animation: foreground-drift 14s linear infinite alternate;
+}
+@keyframes foreground-drift {
+  from { transform: translate(-11%, 0); }
+  to { transform: translate(11%, -3%); }
+}
+#world[data-place="daylight"] ~ .foreground-mist { opacity: .23; }
