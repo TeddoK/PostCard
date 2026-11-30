@@ -265,7 +265,7 @@ details.paper { padding-block: .1rem; }
   position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   --depth: 0px; --haze: #d4aa7040; --scene-x: 50%; --scene-y: 52%;
   background: #080e14;
-  --fog-near: #aac0c77a; --fog-far: #8ba5aa68;
+  --mist-opacity: .88;
 }
 .world-scene, .world-light, .world-scene::after { position: absolute; inset: 0; }
 .world-scene { isolation: isolate; animation: world-arrival .7s ease-out both; }
@@ -298,29 +298,29 @@ details.paper { padding-block: .1rem; }
   background: linear-gradient(180deg, #070d13a8, #10171b00 16%, #0b101300 31%, #09121970 50%, #0b1219e8 74%, #0b1219 100%);
 }
 #world[data-place="welcome"] {
-  --scene: url('./scenery/dispatch.webp?v=33bbe07bb210'); --scene-x: 41%;
-  --scene-y: 58%; --scene-light: 1.07; --scene-saturation: .7; --haze: #668b9c60;
-  --lamp-x: 36%; --lamp-y: 45%; --fog-near: #b7ccd3a0; --fog-far: #779fac9c;
+  --scene: url('./scenery/dispatch.webp?v=f7dfca1965ad'); --scene-x: 50%;
+  --scene-y: 51%; --scene-light: 1.08; --scene-saturation: .94; --haze: #68899c3e;
+  --lamp-x: 50%; --lamp-y: 45%; --mist-opacity: 1;
 }
 #world[data-place="0"] {
-  --scene: url('./scenery/wayhouse.webp?v=3be268f61592'); --scene-x: 50%;
-  --scene-y: 46%; --scene-light: .64; --scene-saturation: .58; --haze: #b09a7250; --fog-near: #8ca0a875; --lamp-x: 20%;
+  --scene: url('./scenery/wayhouse.webp?v=aee875053f58'); --scene-x: 50%;
+  --scene-y: 51%; --scene-light: 1.02; --scene-saturation: .88; --haze: #b18a543d; --mist-opacity: .54; --lamp-x: 43%;
 }
 #world[data-place="1"] {
-  --scene: url('./scenery/ferry.webp?v=6f857e56ad73'); --scene-x: 57%;
-  --scene-y: 64%; --haze: #78a7bb4d; --fog-near: #abc8d393; --fog-far: #93b5bf8a; --lamp-x: 76%; --lamp-y: 27%;
+  --scene: url('./scenery/ferry.webp?v=b58df70878e2'); --scene-x: 57%;
+  --scene-y: 53%; --haze: #78a7bb3d; --mist-opacity: .94; --lamp-x: 71%; --lamp-y: 38%;
 }
 #world[data-place="2"] {
-  --scene: url('./scenery/grotto.webp?v=1dcc9a82b144'); --scene-x: 49%;
-  --scene-y: 53%; --haze: #b4bca65c; --fog-near: #b0bba380; --lamp-x: 39%;
+  --scene: url('./scenery/grotto.webp?v=09bf52083d29'); --scene-x: 49%;
+  --scene-y: 51%; --haze: #89a8a63b; --mist-opacity: .72; --lamp-x: 39%;
 }
 #world[data-place="3"] {
-  --scene: url('./scenery/gates.webp?v=4d6477fd9b62'); --scene-x: 48%;
-  --scene-y: 49%; --scene-light: .71; --haze: #dd965959; --fog-near: #c0a18873; --fog-far: #91857562; --lamp-x: 24%; --lamp-y: 60%;
+  --scene: url('./scenery/gates.webp?v=547f1bc650bf'); --scene-x: 48%;
+  --scene-y: 50%; --scene-light: .96; --haze: #dd96594a; --mist-opacity: .68; --lamp-x: 24%; --lamp-y: 60%;
 }
 #world[data-place="4"], #world[data-place="daylight"] {
-  --scene: url('./scenery/passage.webp?v=caf13e9d1b15'); --scene-x: 54%;
-  --scene-y: 46%; --scene-light: 1.34; --haze: #e8a87253; --lamp-x: 65%; --lamp-y: 24%;
+  --scene: url('./scenery/passage.webp?v=b03797d59641'); --scene-x: 54%;
+  --scene-y: 50%; --scene-light: 1.03; --haze: #e8a87240; --mist-opacity: .59; --lamp-x: 65%; --lamp-y: 24%;
 }
 #world[data-place="1"] .world-light, #world[data-place="2"] .world-light {
   inset: 33% -10% 4%;
@@ -371,12 +371,10 @@ details.paper { padding-block: .1rem; }
 }
 
 .footer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
-.footer-actions #photo-credits { background: #100c1687; border-color: transparent; }
-.footer-actions #photo-credits:hover { background: #28353b; }
-.photo-list { padding-left: 1.25rem; }
-.photo-list li { margin-bottom: .7rem; }
-.photo-list a, .gift-keepsake a { color: #ffdeb4; }
-.photo-list a:hover, .gift-keepsake a:hover { color: #fff0dc; }
+.footer-actions #artwork-credits { background: #100c1687; border-color: transparent; }
+.footer-actions #artwork-credits:hover { background: #28353b; }
+#drawer-content a, .gift-keepsake a { color: #ffdeb4; }
+#drawer-content a:hover, .gift-keepsake a:hover { color: #fff0dc; }
 .gift-keepsake { margin: 1.1rem auto 1.5rem; }
 .gift-ticket {
   display: grid; overflow: hidden; color: #352017;
@@ -468,41 +466,32 @@ html[lang="zh-Hans"] .welcome h1 { max-width: none; }
 .entry-welcome .entry-card label { color: #f5deb8; }
 .entry-welcome .entry-card #entry-instructions { color: #d7dcdc; }
 .puzzle-surface { box-shadow: 0 1.1rem 2.8rem #050a10c9, inset 0 1px #bdad8730; }
+.world-scene::after { z-index: 1; }
 .world-mist {
-  position: absolute; inset: 11% -23% 1%; pointer-events: none; z-index: 0;
-  overflow: hidden; mask-image: linear-gradient(transparent 1%, #000 24%, #000 75%, transparent 100%);
+  position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none;
+  opacity: var(--mist-opacity);
+  mask-image: linear-gradient(transparent, #000 19% 70%, transparent 94%);
 }
 .world-mist::before, .world-mist::after {
-  position: absolute; content: ''; inset: 1% 0;
-  filter: blur(clamp(5px, 1.18vw, 16px));
+  content: ''; position: absolute; inset: 0 -25%;
+  background: url('./scenery/mist.webp?v=e27a50b66cc6') center 55% / max(52rem, 118vw) auto no-repeat;
 }
 .world-mist::before {
-  background:
-    radial-gradient(ellipse 30% 9% at 14% 54%, var(--fog-near), transparent 96%),
-    radial-gradient(ellipse 35% 11% at 45% 48%, var(--fog-near), transparent 94%),
-    radial-gradient(ellipse 30% 8% at 68% 56%, var(--fog-near), transparent 96%),
-    radial-gradient(ellipse 34% 11% at 93% 51%, var(--fog-near), transparent 96%),
-    radial-gradient(ellipse 55% 14% at 53% 69%, var(--fog-far), transparent 90%);
-  animation: low-mist 13s ease-in-out infinite alternate;
+  opacity: .72; animation: low-mist 12s linear infinite alternate;
 }
 .world-mist::after {
-  background:
-    radial-gradient(ellipse 45% 8% at 35% 32%, var(--fog-far), transparent 97%),
-    radial-gradient(ellipse 31% 10% at 67% 41%, var(--fog-far), transparent 96%),
-    radial-gradient(ellipse 45% 12% at 19% 75%, var(--fog-near), transparent 97%),
-    radial-gradient(ellipse 35% 10% at 95% 79%, var(--fog-far), transparent 96%);
-  animation: high-mist 18s ease-in-out infinite alternate;
+  background-position: 54% 77%; background-size: max(48rem, 109vw) auto;
+  opacity: .38; animation: high-mist 17s ease-in-out infinite alternate;
 }
 @keyframes low-mist {
-  from { opacity: .62; transform: translate(-9%, 1%) scaleX(.96); }
-  to { opacity: .99; transform: translate(11%, -4%) scaleX(1.08); }
+  from { opacity: .64; transform: translate(-12%, .5%) scale(1.04); }
+  to { opacity: .86; transform: translate(12%, -3%) scale(1.13); }
 }
 @keyframes high-mist {
-  from { opacity: .43; transform: translate(12%, -1%) scale(1.025); }
-  to { opacity: .77; transform: translate(-10%, 4%) scale(.98); }
+  from { opacity: .31; transform: translate(9%, -2%) scaleX(-1.13); }
+  to { opacity: .50; transform: translate(-9%, 3%) scaleX(-1.02); }
 }
-.world-scene::after { z-index: 1; }
-#world[data-place="daylight"] .world-mist { opacity: .18; }
+#world[data-place="daylight"] .world-mist { opacity: .13; }
 @media (max-width: 39rem) {
   .entry-welcome { padding-top: clamp(7.3rem, 23svh, 11rem); }
   .entry-welcome .entry-controls { grid-template-columns: 1fr; }

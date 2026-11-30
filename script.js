@@ -28,7 +28,7 @@ const drawerTitle = document.querySelector('#drawer-title');
 const drawerContent = document.querySelector('#drawer-content');
 const journal = document.querySelector('#journal');
 const restart = document.querySelector('#restart');
-const credits = document.querySelector('#photo-credits');
+const credits = document.querySelector('#artwork-credits');
 const sound = document.querySelector('#sound');
 const localePicker = document.querySelector('#language');
 const saveStatus = document.querySelector('#save-status');
@@ -51,7 +51,7 @@ function updateBar() {
   sound.textContent = t(state.sound ? 'Sound on' : 'Sound off');
   journal.textContent = t('Journal');
   restart.textContent = t('Restart case');
-  credits.textContent = t('Photo credits');
+  credits.textContent = t('Artwork credits');
   document.querySelector('#close').textContent = t('Close');
   sound.setAttribute('aria-pressed', String(state.sound));
   const playing = state.admitted && state.started;
@@ -231,14 +231,6 @@ function refreshPuzzle(button, message = '') {
   }
 }
 
-const sceneryPhotos = [
-  ["Vouliagmeni Lake at night", "Kostas Kokkinopoulos", "https://commons.wikimedia.org/wiki/File:Vouliagmeni_Lake_at_Night.jpg"],
-  ["Stone passage in Monemvasia", "C messier", "https://commons.wikimedia.org/wiki/File:%CE%9C%CE%BF%CE%BD%CE%B5%CE%BC%CE%B2%CE%B1%CF%83%CE%B9%CE%AC_0329.jpg"],
-  ["Glyfada Cave, the Great Ocean Room", "C messier", "https://commons.wikimedia.org/wiki/File:%CE%A3%CF%80%CE%AE%CE%BB%CE%B1%CE%B9%CE%BF_%CE%93%CE%BB%CF%85%CF%86%CE%AC%CE%B4%CE%B1_%CE%94%CE%B9%CF%81%CE%BF%CF%8D_0165.jpg"],
-  ["Melidoni Cave, Crete", "Dietmar Rabich", "https://commons.wikimedia.org/wiki/File:Kreta_%28GR%29%2C_Melidoni%2C_H%C3%B6hle_--_2023_--_8727.jpg"],
-  ["Treasury of Atreus, Mycenae", "Jononmac46", "https://commons.wikimedia.org/wiki/File:Treasury_of_Atreus.jpg"],
-  ["Inside Diros Cave", "Zigomitros Athanasios", "https://commons.wikimedia.org/wiki/File:Inside_of_Cave_Diros.jpg"]
-];
 const venuePhoto = ["Empire Theatre, Liverpool (2018)", "Rodhullandemu", "https://commons.wikimedia.org/wiki/File:Empire_Theatre%2C_Liverpool_2018.jpg"];
 function photoCredit([title, author, source]) {
   const link = `<a href="${source}" target="_blank" rel="noopener noreferrer">${t(title)}</a>`;
@@ -405,11 +397,9 @@ journal.addEventListener('click', () => {
   });
 });
 credits.addEventListener('click', () => {
-  const place = world.dataset.place;
-  const photographs = place === 'daylight' ? [...sceneryPhotos, venuePhoto]
-    : sceneryPhotos.slice(0, place === 'welcome' ? 1 : Number(place) + 2);
-  showDialog('Photo credits', `<ul class="photo-list">${photographs.map(photo => `<li>${photoCredit(photo)}</li>`).join('')}</ul>
-    <p class="muted">${t("Photographs resized and converted to WebP. The game uses cropping and lighting overlays in its scenery.")}</p>`);
+  const venueCredit = world.dataset.place === 'daylight'
+    ? `<p>${photoCredit(venuePhoto)}</p>` : '';
+  showDialog('Artwork credits', `<p>${t("The scenery and mist were illustrated for this game using AI.")}</p>${venueCredit}`);
 });
 restart.addEventListener('click', () => {
   showDialog('Restart investigation?', `<p>${t("This clears the clues, hints and puzzle progress saved on this device.")}</p><button class="primary" id="confirm-restart">${t("Clear progress and restart")}</button>`);

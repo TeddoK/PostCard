@@ -10,7 +10,7 @@ Write the game link and the six-digit entry code on the postcard. The code is ch
 
 ## Play offline
 
-Keep the project files and the `scenery/` folder together, then open `index.html` in a modern browser. The scenery and reveal photograph are bundled as WebP and work offline. The in-game Photo credits list the originals, photographers and Creative Commons licence. No installation or build is required. Progress and the sound preference are stored in the current browser. Use the same browser and address to resume.
+Keep the project files and the `scenery/` folder together, then open `index.html` in a modern browser. The illustrated scenery, mist and reveal photograph are bundled as WebP and work offline. The venue photograph is attributed when it appears. No installation or build is required. Progress and the sound preference are stored in the current browser. Use the same browser and address to resume.
 
 ## GitHub Pages
 
