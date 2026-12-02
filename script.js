@@ -1,6 +1,9 @@
 'use strict';
 
-const storageKey = 'unfinished-story-v2';
+const query = new URLSearchParams(location.search);
+const combatExperiment = query.get('combat') === '1';
+const storyKey = 'unfinished-story-v2';
+const storageKey = combatExperiment ? 'unfinished-story-combat-v1' : storyKey;
 const postcardCode = '163281';
 const fresh = (sound = false, admitted = false, language = 'en') => ({
   admitted, language, started: false, stage: 0, completed: 0, sound,
@@ -9,7 +12,11 @@ const fresh = (sound = false, admitted = false, language = 'en') => ({
 let storageAvailable = true;
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    let saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (!saved && combatExperiment) {
+      const story = JSON.parse(localStorage.getItem(storyKey) || 'null');
+      if (story) saved = { ...story, stage: Math.min(story.stage, 3), completed: Math.min(story.completed, 4) };
+    }
     if (saved) return { ...fresh(), ...saved, play: { ...freshPuzzles(), ...saved.play } };
     const previous = JSON.parse(localStorage.getItem('unfinished-story-v1') || 'null');
     return fresh(previous?.sound === true);
@@ -150,7 +157,7 @@ function welcome() {
 
 function progress() {
   return `<nav class="route" aria-label="${t('Case file progress')}"><ol class="steps">${stages.map((stage, i) => {
-    const locked = i > state.completed;
+    const locked = i > state.completed || (i === 4 && keeperBlocksAscent());
     const status = i < state.completed ? 'complete' : locked ? 'locked' : 'available';
     return `<li><button data-action="stage" data-value="${i}" aria-label="${t('File {number}: {title}, {status}', { number: i + 1, title: t(stage.title), status: t(status) })}" ${locked ? 'disabled' : ''} ${i < state.completed ? 'data-cleared' : ''} ${i === state.stage ? 'aria-current="step"' : ''}><span class="route-node" aria-hidden="true">${['I', 'II', 'III', 'IV', 'V'][i]}</span></button></li>`;
   }).join('')}</ol></nav>`;
@@ -177,6 +184,10 @@ const locations = [
   'The ascent'
 ];
 
+function keeperBlocksAscent() {
+  return combatExperiment && !state.keeperPassed;
+}
+
 function stageScreen() {
   redraw = stageScreen;
   const index = state.stage;
@@ -192,7 +203,9 @@ function stageScreen() {
       <div class="puzzle-surface">${solved ? `<section class="success" tabindex="-1"><h2>${t("File complete")}</h2>
         ${index === 0 ? '<span class="brass-pass" aria-hidden="true">◇</span>' : ''}
         <p>${t(stage.explanation)}</p><p><strong>${t("Journal entry.")}</strong> ${t(stage.clue)}</p>
-        <button class="primary" data-action="next">${t(index === 4 ? 'Read the restored page' : 'Open the next file')}</button></section>`
+        ${index === 3 && keeperBlocksAscent()
+          ? `<button class="primary" data-action="keeper">${t('Face the Bronze Keeper')}</button>`
+          : `<button class="primary" data-action="next">${t(index === 4 ? 'Read the restored page' : 'Open the next file')}</button>`}</section>`
       : `<div id="puzzle" class="form">${puzzleContent(index)}</div>`}</div>
     </article>`;
 }
@@ -266,7 +279,7 @@ function reveal(complete, focus = true) {
 }
 function openStage(index) {
   if (!state.admitted) return;
-  state.stage = index;
+  state.stage = index === 4 && keeperBlocksAscent() ? 3 : index;
   save();
   stageScreen();
   headingFocus();
@@ -321,6 +334,12 @@ main.addEventListener('click', event => {
       if (state.stage === 4) reveal(false);
       else openStage(state.stage + 1);
       break;
+    case 'keeper': {
+      if (!keeperBlocksAscent() || state.completed < 4) break;
+      const options = new URLSearchParams({ story: '1', lang: state.language, sound: state.sound ? '1' : '0' });
+      location.assign('./encounter/?' + options);
+      break;
+    }
     case 'reveal':
       reveal(true);
       chime([392, 494, 587, 784]);
@@ -414,5 +433,16 @@ restart.addEventListener('click', () => {
     headingFocus();
   });
 });
+const keeperReturn = combatExperiment && ['passed', 'back'].includes(query.get('keeper'));
+if (keeperReturn) {
+  if (languages.includes(query.get('lang'))) state.language = query.get('lang');
+  if (query.has('sound')) state.sound = query.get('sound') === '1';
+  if (query.get('keeper') === 'passed' && state.completed >= 4) state.keeperPassed = true;
+  if (location.protocol !== 'file:') history.replaceState(null, '', '?combat=1');
+}
 updateBar();
-welcome();
+if (keeperReturn && state.admitted && state.started) {
+  openStage(state.keeperPassed && state.completed >= 4 ? 4 : state.stage);
+} else {
+  welcome();
+}

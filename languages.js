@@ -260,6 +260,7 @@ const translations = new Map([
   ['Move {direction}: only Mira', 'Ход {direction}: само Мира', '向{direction}：只有米拉移动'],
   ['Move {direction}: blocked', 'Ход {direction}: блокиран', '向{direction}：无法移动'],
   ['Pass through together', 'Минете заедно през портите', '一起穿过石门'],
+  ['Face the Bronze Keeper', 'Срещни бронзовия пазител', '迎战青铜守门人'],
 ].map(([english, bg, zh]) => [english, { bg, 'zh-Hans': zh }]));
 
 function t(english, values) {

@@ -16,4 +16,10 @@ Keep the project files and the `scenery/` folder together, then open `index.html
 
 This repository publishes from the root of the `main` branch. Push updates there and check the Pages build under **Actions**. The static files need no build or configuration. The same folder can also be uploaded to Netlify Drop.
 
+## Bronze Keeper experiment
+
+Add `?combat=1` to the postcard address to play the variant with a battle after the fourth file. The variant copies existing postcard progress on first play and saves subsequent progress separately. The regular postcard address keeps its puzzle-only route. The `encounter/` page is a standalone way to try the battle.
+
+Tap the controls, or press **Space** to pluck, **Q** to dodge and **E** to parry. The encounter respects reduced motion and offers wider timing windows.
+
 The redesigned puzzles start a fresh investigation for returning players and carry over their sound preference. Every signal has a visible rhythm, and the game respects the device’s reduced-motion setting. The journal, puzzle controls and optional sound run in the browser without external requests.
