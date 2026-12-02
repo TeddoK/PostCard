@@ -14,8 +14,7 @@ function load() {
   try {
     let saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (!saved && combatExperiment) {
-      const story = JSON.parse(localStorage.getItem(storyKey) || 'null');
-      if (story) saved = { ...story, stage: Math.min(story.stage, 3), completed: Math.min(story.completed, 4) };
+      saved = JSON.parse(localStorage.getItem(storyKey) || 'null');
     }
     if (saved) return { ...fresh(), ...saved, play: { ...freshPuzzles(), ...saved.play } };
     const previous = JSON.parse(localStorage.getItem('unfinished-story-v1') || 'null');
@@ -157,7 +156,7 @@ function welcome() {
 
 function progress() {
   return `<nav class="route" aria-label="${t('Case file progress')}"><ol class="steps">${stages.map((stage, i) => {
-    const locked = i > state.completed || (i === 4 && keeperBlocksAscent());
+    const locked = i > state.completed;
     const status = i < state.completed ? 'complete' : locked ? 'locked' : 'available';
     return `<li><button data-action="stage" data-value="${i}" aria-label="${t('File {number}: {title}, {status}', { number: i + 1, title: t(stage.title), status: t(status) })}" ${locked ? 'disabled' : ''} ${i < state.completed ? 'data-cleared' : ''} ${i === state.stage ? 'aria-current="step"' : ''}><span class="route-node" aria-hidden="true">${['I', 'II', 'III', 'IV', 'V'][i]}</span></button></li>`;
   }).join('')}</ol></nav>`;
@@ -184,15 +183,11 @@ const locations = [
   'The ascent'
 ];
 
-function keeperBlocksAscent() {
-  return combatExperiment && !state.keeperPassed;
-}
-
 function stageScreen() {
   redraw = stageScreen;
   const index = state.stage;
   const stage = stages[index];
-  const solved = index < state.completed;
+  const solved = index < state.completed && !(index === 4 && state.play.replayingAscent);
   showWorld(index);
   main.innerHTML = progress() + `
     <article class="stage scene-${index}">
@@ -203,9 +198,8 @@ function stageScreen() {
       <div class="puzzle-surface">${solved ? `<section class="success" tabindex="-1"><h2>${t("File complete")}</h2>
         ${index === 0 ? '<span class="brass-pass" aria-hidden="true">◇</span>' : ''}
         <p>${t(stage.explanation)}</p><p><strong>${t("Journal entry.")}</strong> ${t(stage.clue)}</p>
-        ${index === 3 && keeperBlocksAscent()
-          ? `<button class="primary" data-action="keeper">${t('Face the Bronze Keeper')}</button>`
-          : `<button class="primary" data-action="next">${t(index === 4 ? 'Read the restored page' : 'Open the next file')}</button>`}</section>`
+        <div class="actions"><button class="primary" data-action="next">${t(index === 4 ? 'Read the restored page' : 'Open the next file')}</button>
+        ${index === 4 ? control('revisit-ascent', '', 'Revisit the final stair') : ''}</div></section>`
       : `<div id="puzzle" class="form">${puzzleContent(index)}</div>`}</div>
     </article>`;
 }
@@ -219,7 +213,7 @@ function refreshPuzzle(button, message = '') {
   const sameControl = [...main.querySelectorAll('[data-action]')].find(control =>
     !control.disabled && control.dataset.action === button.dataset.action &&
     control.dataset.value === button.dataset.value);
-  const nextAction = { 'enter-passage': 'knock', cross: 'beat', beat: 'send', send: 'hear-reply', 'step-together': 'step-together', gate: 'knock', look: 'gate' }[button.dataset.action];
+  const nextAction = { 'enter-passage': 'knock', cross: 'beat', beat: 'send', send: 'hear-reply', 'step-together': 'step-together', gate: 'knock', look: 'keeper', retreat: 'gate' }[button.dataset.action];
   const fallback = (nextAction && puzzle.querySelector(`[data-action="${nextAction}"]:not(:disabled)`))
     || puzzle.querySelector('button:not(:disabled)');
   const effectTarget = {
@@ -279,7 +273,7 @@ function reveal(complete, focus = true) {
 }
 function openStage(index) {
   if (!state.admitted) return;
-  state.stage = index === 4 && keeperBlocksAscent() ? 3 : index;
+  state.stage = index;
   save();
   stageScreen();
   headingFocus();
@@ -335,11 +329,16 @@ main.addEventListener('click', event => {
       else openStage(state.stage + 1);
       break;
     case 'keeper': {
-      if (!keeperBlocksAscent() || state.completed < 4) break;
-      const options = new URLSearchParams({ story: '1', lang: state.language, sound: state.sound ? '1' : '0' });
+      if (state.stage !== 4 || state.play.keeper !== 'challenge') break;
+      const options = new URLSearchParams({ story: combatExperiment ? 'experiment' : '1', lang: state.language, sound: state.sound ? '1' : '0' });
       location.assign('./encounter/?' + options);
       break;
     }
+    case 'revisit-ascent':
+      if (state.stage !== 4 || state.completed !== stages.length) break;
+      Object.assign(state.play, { replayingAscent: true, keeper: null, threshold: true, ascent: 2 });
+      openStage(4);
+      break;
     case 'reveal':
       reveal(true);
       chime([392, 494, 587, 784]);
@@ -368,7 +367,8 @@ main.addEventListener('click', event => {
       }
       const result = puzzleAction(action, value);
       if (result === 'complete') {
-        state.completed++;
+        state.completed = Math.max(state.completed, state.stage + 1);
+        state.play.replayingAscent = false;
         save();
         stageScreen();
         main.querySelector('.success').focus();
@@ -433,16 +433,18 @@ restart.addEventListener('click', () => {
     headingFocus();
   });
 });
-const keeperReturn = combatExperiment && ['passed', 'back'].includes(query.get('keeper'));
-if (keeperReturn) {
+const keeperReturn = query.get('keeper');
+const returningToAscent = ['passed', 'retreat', 'back'].includes(keeperReturn) && state.admitted &&
+  state.started && state.stage === 4 && state.play.keeper === 'challenge';
+if (returningToAscent) {
   if (languages.includes(query.get('lang'))) state.language = query.get('lang');
   if (query.has('sound')) state.sound = query.get('sound') === '1';
-  if (query.get('keeper') === 'passed' && state.completed >= 4) state.keeperPassed = true;
-  if (location.protocol !== 'file:') history.replaceState(null, '', '?combat=1');
+  if (keeperReturn === 'passed') state.play.keeper = 'won';
+  if (keeperReturn === 'retreat') returnToLastGate(state.play);
+}
+if (keeperReturn && location.protocol !== 'file:') {
+  history.replaceState(null, '', location.pathname + (combatExperiment ? '?combat=1' : ''));
 }
 updateBar();
-if (keeperReturn && state.admitted && state.started) {
-  openStage(state.keeperPassed && state.completed >= 4 ? 4 : state.stage);
-} else {
-  welcome();
-}
+if (returningToAscent) openStage(4);
+else welcome();

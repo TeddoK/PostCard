@@ -1,7 +1,8 @@
 'use strict';
 
 const params = new URLSearchParams(location.search);
-const fromStory = params.get('story') === '1';
+const storyRoute = params.get('story');
+const fromStory = storyRoute === '1' || storyRoute === 'experiment';
 const locale = document.querySelector('#locale');
 const soundButton = document.querySelector('#sound');
 const assist = document.querySelector('#assist');
@@ -58,11 +59,16 @@ function renderCopy() {
   document.title = say('keeper') + ' · ' + say('story');
   document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = say(node.dataset.copy); });
   document.querySelectorAll('[data-label]').forEach(node => node.setAttribute('aria-label', say(node.dataset.label)));
+  if (fromStory) {
+    back.textContent = say('backToStair');
+    document.querySelector('.eyebrow').textContent = say('ascent');
+  }
   back.href = storyURL();
 }
-function storyURL(passed = false) {
+function storyURL(outcome = 'back') {
   if (!fromStory) return '../';
-  const query = new URLSearchParams({ combat: '1', keeper: passed ? 'passed' : 'back', lang: locale.value, sound: soundOn ? '1' : '0' });
+  const query = new URLSearchParams({ keeper: outcome, lang: locale.value, sound: soundOn ? '1' : '0' });
+  if (storyRoute === 'experiment') query.set('combat', '1');
   return '../?' + query;
 }
 
@@ -115,7 +121,7 @@ function battleButtons() {
       return button('dodge', 'dodge', { shortcut: 'Q' }) + button('parry', 'parry', { primary: true, shortcut: 'E' });
     case 'victory':
       return fromStory ? button('continue', 'continue', { primary: true }) : button('replay', 'retry', { primary: true });
-    case 'defeat': return button('retry', 'retry', { primary: true });
+    case 'defeat': return button('retry', 'retry', { primary: true }) + (fromStory ? button('retreat') : '');
     default: return '';
   }
 }
@@ -218,7 +224,7 @@ function releaseNotes(timed) {
 }
 
 function victory() {
-  display('victory', 'won', 'victory');
+  display('victory', 'won', fromStory ? 'ascentVictory' : 'victory');
   playSound([220, 294, 440, 660]);
 }
 function enemyTurn() {
@@ -359,7 +365,9 @@ function handle(action) {
     battle = freshBattle();
     playerTurn();
   } else if (phase === 'victory' && action === 'continue' && fromStory) {
-    location.replace(storyURL(true));
+    location.replace(storyURL('passed'));
+  } else if (phase === 'defeat' && action === 'retreat' && fromStory) {
+    location.replace(storyURL('retreat'));
   }
 }
 controls.addEventListener('click', event => {
@@ -398,4 +406,4 @@ soundButton.addEventListener('click', () => {
 
 renderCopy();
 battle = freshBattle();
-display('intro', 'introduction', 'intro');
+display('intro', fromStory ? 'atTheStair' : 'introduction', fromStory ? 'ascentIntro' : 'intro');

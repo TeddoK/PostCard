@@ -116,7 +116,7 @@ function freshPuzzles() {
     shadows: [1, 3],
     travellersTogether: paths.map(path => path.indexOf('S')), stepHistory: [],
     lanterns: startingLanterns, lanternHistory: [], lanternHints: 0, lanternsReady: false,
-    chamber: 0, heard: [], listened: false, threshold: false, ascent: 0
+    chamber: 0, heard: [], listened: false, threshold: false, ascent: 0, keeper: null, replayingAscent: false
   };
 }
 function control(action, value, label, extra = '') {
@@ -256,9 +256,14 @@ function lanternPuzzle() {
 
 function passagePuzzle() {
   if (waitingForLight()) return lanternPuzzle();
-  const { chamber, heard, threshold } = state.play;
+  const { chamber, heard, threshold, ascent, keeper } = state.play;
+  if (keeper === 'challenge') {
+    return `<section class="threshold ascent-1"><h2>${t('Behind you')}</h2>
+      <p>${t('You turn. Mira stands a step below you. Behind her, the Keeper lays his bronze oar across the stair.')}</p>
+      <div class="actions">${control('keeper', '', 'Face the Bronze Keeper', 'class="primary"')}
+        ${control('retreat', '', 'Return to the last gate')}</div></section>`;
+  }
   if (threshold) {
-    const ascent = state.play.ascent;
     const steps = [
       'Mira gives the reply one more time. You hear her take the first step behind you.',
       'Loose stone falls into the dark. You stop and wait. Nothing calls your name.',
@@ -266,11 +271,11 @@ function passagePuzzle() {
     ];
     return `<section class="threshold ascent ascent-${ascent}">
       <h2>${t(['The first step', 'The silence', 'Daylight'][ascent])}</h2>
-      <p role="status">${t(steps[ascent])}</p>
+      <p role="status">${t(keeper === 'won' ? 'The bronze oar hits the stone. Mira catches your hand and pulls you toward the light.' : steps[ascent])}</p>
       ${ascent === 0 ? beats(reply) : ''}
       <div class="actions">
         ${control('forward', '', ascent === 2 ? 'Step into daylight' : 'Take another step', 'class="primary"')}
-        ${control('look', '', 'Look back')}
+        ${keeper === 'won' ? '' : control('look', '', 'Look back')}
       </div></section>`;
   }
   const scene = chambers[chamber];
@@ -286,6 +291,9 @@ function passagePuzzle() {
       ${state.play.listened ? `<p class="quiet-status">${t(recording ? 'Plays by itself' : 'Silent until you knock')}</p>` : ''}
       <div class="actions">${control('knock', i, t(heard.includes(i) ? 'Knock again at {gate}' : 'Knock at {gate}', { gate: t(name) }))}
       ${heard.includes(i) ? control('gate', i, t('Take {gate}', { gate: t(name) }), 'class="primary"') : ''}</div></section>`).join('')}</div></section>`;
+}
+function returnToLastGate(play) {
+  Object.assign(play, { threshold: false, ascent: 0, keeper: null });
 }
 const puzzleScreens = [boxPuzzle, signalPuzzle, shadowPuzzle, stairPuzzle, passagePuzzle];
 
@@ -411,11 +419,18 @@ function puzzleAction(action, value) {
       }
       return 'render';
     case 'look':
-      p.threshold = false;
-      p.ascent = 0;
+      if (p.threshold && p.ascent === 2 && p.keeper === null) {
+        p.keeper = 'challenge';
+        return 'render';
+      }
+      returnToLastGate(p);
       return 'You turn. Mira’s step goes quiet, and the passage returns you to the last gate. This time you already know the way.';
+    case 'retreat':
+      if (p.keeper !== 'challenge') return;
+      returnToLastGate(p);
+      return 'render';
     case 'forward':
-      if (!p.threshold) return;
+      if (!p.threshold || p.keeper === 'challenge') return;
       if (p.ascent === 2) return 'complete';
       p.ascent++;
       return 'render';

@@ -16,9 +16,9 @@ Keep the project files and the `scenery/` folder together, then open `index.html
 
 This repository publishes from the root of the `main` branch. Push updates there and check the Pages build under **Actions**. The static files need no build or configuration. The same folder can also be uploaded to Netlify Drop.
 
-## Bronze Keeper experiment
+## The Bronze Keeper
 
-Add `?combat=1` to the postcard address to play the variant with a battle after the fourth file. The variant copies existing postcard progress on first play and saves subsequent progress separately. The regular postcard address keeps its puzzle-only route. The `encounter/` page is a standalone way to try the battle.
+Look back from the final stair in File V to find the optional encounter. Players who have already finished can revisit the stair from the completed file. The `encounter/` page is a standalone way to try the battle. The older `?combat=1` address still opens its own save.
 
 Tap the controls, or press **Space** to pluck, **Q** to dodge and **E** to parry. The encounter respects reduced motion and offers wider timing windows.
 

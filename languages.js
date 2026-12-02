@@ -261,6 +261,11 @@ const translations = new Map([
   ['Move {direction}: blocked', 'Ход {direction}: блокиран', '向{direction}：无法移动'],
   ['Pass through together', 'Минете заедно през портите', '一起穿过石门'],
   ['Face the Bronze Keeper', 'Срещни бронзовия пазител', '迎战青铜守门人'],
+  ['Behind you', 'Зад теб', '你身后'],
+  ['You turn. Mira stands a step below you. Behind her, the Keeper lays his bronze oar across the stair.', 'Обръщаш се. Мира стои едно стъпало под теб. Зад нея пазителят препречва стълбите с бронзовото си весло.', '你转过身。米拉就站在下一级台阶上。她身后，守门人将青铜船桨横在阶梯上。'],
+  ['Return to the last gate', 'Върни се до последната порта', '返回最后一道石门'],
+  ['The bronze oar hits the stone. Mira catches your hand and pulls you toward the light.', 'Бронзовото весло удря камъка. Мира те хваща за ръката и те дърпа към светлината.', '青铜船桨落在石阶上。米拉抓住你的手，拉着你走向光亮。'],
+  ['Revisit the final stair', 'Върни се на последното стъпало', '重访最后一级台阶'],
 ].map(([english, bg, zh]) => [english, { bg, 'zh-Hans': zh }]));
 
 function t(english, values) {
