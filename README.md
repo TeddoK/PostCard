@@ -22,4 +22,6 @@ Look back from the final stair in File V to find the optional encounter. Players
 
 Tap the controls, or press **Space** to pluck, **Q** to dodge and **E** to parry. The encounter respects reduced motion and offers wider timing windows.
 
+Check the Keeper’s stance before spending focus. The River Chord pierces his guard. Filling the stagger meter interrupts his next combo and gives you another turn.
+
 The redesigned puzzles start a fresh investigation for returning players and carry over their sound preference. Every signal has a visible rhythm, and the game respects the device’s reduced-motion setting. The journal, puzzle controls and optional sound run in the browser without external requests.

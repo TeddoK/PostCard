@@ -86,6 +86,10 @@ h1 { margin: 0; font: 400 clamp(2rem, 7vw, 3.6rem)/.98 var(--serif); }
 .vital progress::-moz-progress-bar { background: #86c0b5; }
 .keeper-vital progress::-webkit-progress-value { background: #cc9068; }
 .keeper-vital progress::-moz-progress-bar { background: #cc9068; }
+.vital .stagger { justify-content: flex-start; align-items: center; gap: .27rem; margin-top: .32rem; color: var(--quiet); font-size: .7rem; }
+.stagger span { margin-right: .14rem; }
+.stagger i { width: .65rem; height: .28rem; border: 1px solid #b58b65; border-radius: 1px; }
+.stagger .filled { background: #efaa68; box-shadow: 0 0 5px #f5a36388; }
 
 .arena {
   --duration: 1s;
@@ -152,6 +156,17 @@ h1 { margin: 0; font: 400 clamp(2rem, 7vw, 3.6rem)/.98 var(--serif); }
 .arena[data-enraged="true"] .keeper img { filter: drop-shadow(0 0 11px #d36d2f84) drop-shadow(0 10px 6px #010504a0); }
 .arena[data-enraged="true"] .stage-light {
   background: radial-gradient(ellipse at 68% 50%, #c649325e, transparent 55%);
+}
+.arena[data-braced="true"] .keeper .pose::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  inset: 11% 24% 4% 5%;
+  border: solid #e8b873ab;
+  border-width: 1px 0 1px 3px;
+  border-radius: 50%;
+  background: linear-gradient(105deg, #dfb27332, transparent 60%);
+  filter: drop-shadow(0 0 9px #eca84b81);
 }
 .fog {
   position: absolute;
@@ -263,11 +278,13 @@ h1 { margin: 0; font: 400 clamp(2rem, 7vw, 3.6rem)/.98 var(--serif); }
 .arena[data-motion="dodge"] .traveller .pose { animation: dart-back .48s ease-out; }
 .arena[data-motion="parry"] .traveller .pose { animation: brace .48s ease-out; }
 .arena[data-motion="player-hit"] .traveller .pose,
+.arena[data-motion="guard-hit"] .traveller .pose,
 .arena[data-motion="counter"] .traveller .pose { animation: release .64s ease-out; }
 .arena[data-motion="player-hit"] .keeper .pose,
 .arena[data-motion="counter"] .keeper .pose { animation: stagger-right .62s ease-out both; }
 .arena[data-motion="victory"] .keeper .pose { animation: dissolve 1.4s ease forwards; }
 .arena[data-motion="defeat"] .traveller .pose { animation: kneel .75s ease forwards; }
+.arena[data-motion="stagger"] .keeper .pose { animation: guard-break 1.05s ease-out both; }
 .arena[data-motion="player-hit"] .arc, .arena[data-motion="counter"] .arc, .arena[data-motion="parry"] .arc {
   border-top: 4px solid #fff0c7;
   border-right: 2px solid #f2bb7d;
@@ -279,6 +296,13 @@ h1 { margin: 0; font: 400 clamp(2rem, 7vw, 3.6rem)/.98 var(--serif); }
   box-shadow: 0 0 22px #f5dca2;
   animation-duration: .84s;
 }
+.arena[data-motion="guard-hit"] .arc, .arena[data-motion="stagger"] .arc {
+  inset: 11% 11% 6% 61%;
+  border: 4px double #ffd899;
+  box-shadow: 0 0 18px #efaf68;
+  animation: halo .55s ease-out;
+}
+.arena[data-motion="stagger"] .arc { border-style: dashed; animation-duration: .83s; }
 .arena[data-motion="dodge"] .arc, .arena[data-motion="enemy-hit"] .arc {
   border-bottom: 5px solid #df8261;
   filter: drop-shadow(0 0 8px #ce5c37);
@@ -355,6 +379,10 @@ h2 { margin: 0; font: 400 clamp(1.15rem, 4vw, 1.5rem)/1.15 var(--serif); color: 
 @keyframes stagger-right {
   24% { transform: translate(10%,-2%) rotate(7deg); filter: brightness(1.55); }
   63% { transform: translateX(2%) rotate(3deg); }
+}
+@keyframes guard-break {
+  16% { transform: translate(12%,-4%) rotate(10deg); filter: brightness(1.5); }
+  44%, 70% { transform: translate(7%,4%) rotate(8deg) scaleY(.91); }
 }
 @keyframes release { 31% { transform: translateX(var(--dash-left)) rotate(9deg); filter: brightness(1.22); } }
 @keyframes dissolve { to { opacity: .2; transform: scale(.91) translateY(6%); } }

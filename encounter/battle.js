@@ -12,6 +12,7 @@ const turn = document.querySelector('#turn');
 const status = document.querySelector('#status');
 const controls = document.querySelector('#controls');
 const focus = document.querySelector('#focus');
+const stagger = document.querySelector('#stagger');
 const cue = arena.querySelector('.cue');
 const track = document.querySelector('#beat-track');
 const impact = document.querySelector('#impact');
@@ -24,17 +25,36 @@ const outputs = {
   traveller: document.querySelector('#traveller-hp')
 };
 const back = document.querySelector('#back');
+const staggerLimit = 4;
 
 const moves = {
-  pluck: { cost: 0, damage: 18, bonus: 12, duration: 1020 },
-  chord: { cost: 2, damage: 36, bonus: 18, duration: 1340 },
-  reprise: { cost: 1, healing: 32 }
+  pluck: { cost: 0, damage: 15, bonus: 12, duration: 980 },
+  chord: { cost: 2, damage: 32, bonus: 16, duration: 1240 },
+  reprise: { cost: 2, healing: 36 }
 };
 const patterns = [
-  [{ name: 'oar', duration: 1250, damage: 18 }, { name: 'oar', duration: 950, damage: 18 }],
-  [{ name: 'feint', duration: 1570, damage: 24 }, { name: 'oar', duration: 790, damage: 16 }],
-  [{ name: 'oar', duration: 960, damage: 20 }, { name: 'sweep', duration: 1410, damage: 27 }, { name: 'feint', duration: 1180, damage: 22 }],
-  [{ name: 'feint', duration: 1370, damage: 22 }, { name: 'oar', duration: 800, damage: 19 }, { name: 'oar', duration: 760, damage: 19 }]
+  { braced: true, strikes: [
+    { name: 'oar', duration: 1170, damage: 19 },
+    { name: 'feint', duration: 1450, damage: 23 },
+    { name: 'oar', duration: 750, damage: 17 }
+  ] },
+  { braced: false, strikes: [
+    { name: 'feint', duration: 1470, damage: 24 },
+    { name: 'oar', duration: 800, damage: 17 },
+    { name: 'oar', duration: 980, damage: 21 }
+  ] },
+  { braced: false, strikes: [
+    { name: 'oar', duration: 890, damage: 20 },
+    { name: 'sweep', duration: 1220, damage: 29 },
+    { name: 'feint', duration: 1100, damage: 23 },
+    { name: 'oar', duration: 720, damage: 18 }
+  ] },
+  { braced: true, strikes: [
+    { name: 'feint', duration: 1230, damage: 23 },
+    { name: 'oar', duration: 710, damage: 18 },
+    { name: 'oar', duration: 830, damage: 20 },
+    { name: 'feint', duration: 1000, damage: 26 }
+  ] }
 ];
 let battle;
 let phase;
@@ -98,8 +118,11 @@ function playSound(notes) {
 }
 
 function freshBattle() {
-  return { traveller: health.traveller.max, keeper: health.keeper.max, focus: 1, round: 0,
+  return { traveller: health.traveller.max, keeper: health.keeper.max, focus: 1, stagger: 0, round: 0,
     enraged: false, combo: [], beatIndex: 0, parries: 0 };
+}
+function upcomingPattern() {
+  return patterns[(battle.enraged ? 2 : 0) + battle.round % 2];
 }
 function button(key, action = key, { primary = false, disabled = false, hint = '', shortcut = '' } = {}) {
   return `<button type="button" data-battle="${action}" ${primary ? 'class="primary"' : ''} ${disabled ? 'disabled' : ''}
@@ -112,8 +135,10 @@ function battleButtons() {
       return ['pluck', 'chord', 'reprise'].map(move => {
         const cost = moves[move].cost;
         const fullHealth = move === 'reprise' && battle.traveller === health.traveller.max;
-        return button(move, move, { primary: !cost, disabled: cost > battle.focus || fullHealth,
-          hint: cost ? say('spend', { count: cost }) : say('gain') });
+        const recommended = upcomingPattern().braced && battle.focus >= moves.chord.cost ? 'chord' : 'pluck';
+        const hints = { pluck: 'gain', chord: 'pierces', reprise: 'restores' };
+        return button(move, move, { primary: move === recommended, disabled: cost > battle.focus || fullHealth,
+          hint: say(hints[move], { count: cost, healing: moves.reprise.healing }) });
       }).join('');
     case 'strike':
       return button('release', 'release', { primary: true, shortcut: 'Space' });
@@ -127,7 +152,8 @@ function battleButtons() {
 }
 function windowFor(action) {
   if (assist.checked) return action === 'parry' ? [230, 225] : [305, 330];
-  return action === 'parry' ? [95, 110] : action === 'release' ? [150, 180] : [175, 205];
+  if (action === 'parry') return battle.enraged ? [88, 82] : [97, 85];
+  return action === 'release' ? [130, 155] : [164, 185];
 }
 function renderHUD() {
   for (const combatant of Object.keys(health)) {
@@ -137,6 +163,8 @@ function renderHUD() {
   focus.hidden = phase === 'intro';
   focus.setAttribute('aria-label', say('focusCount', { count: battle.focus }));
   focus.querySelectorAll('i').forEach((pip, i) => { pip.classList.toggle('filled', i < battle.focus); });
+  stagger.setAttribute('aria-label', say('staggerCount', { count: battle.stagger, max: staggerLimit }));
+  stagger.querySelectorAll('i').forEach((pip, i) => { pip.classList.toggle('filled', i < battle.stagger); });
 }
 
 function render() {
@@ -145,6 +173,7 @@ function render() {
   status.textContent = [text.instruction, text.detail].filter(Boolean).map(key => say(key, text.values)).join(' ');
   arena.dataset.motion = text.motion || phase;
   arena.dataset.enraged = String(battle.enraged);
+  arena.dataset.braced = String((phase === 'choice' || phase === 'strike') && upcomingPattern().braced);
   arena.dataset.attack = beat?.name || '';
   if (text.result) impact.textContent = say(text.result, text.values);
   const automatic = Boolean(beat || timer);
@@ -175,7 +204,16 @@ function focusChange(amount) {
   battle.focus = Math.min(4, Math.max(0, battle.focus + amount));
 }
 function playerTurn() {
-  display('choice', 'player', 'choice');
+  if (!battle.enraged && battle.keeper <= health.keeper.max / 2) {
+    battle.enraged = true;
+    battle.round = 0;
+    display('fracture', 'fracture', 'fractureNote');
+    playSound([73, 98, 147]);
+    later(1180, playerTurn);
+    return;
+  }
+  const { braced, strikes } = upcomingPattern();
+  display('choice', 'player', braced ? 'choiceBraced' : 'choiceOpen', { values: { count: strikes.length } });
 }
 function startBeat(next, name, duration, title, detail, options) {
   display(next, title, detail, options);
@@ -214,11 +252,15 @@ function onBeat(action, now = performance.now()) {
 }
 function releaseNotes(timed) {
   const skill = moves[beat.name];
-  const damage = skill.damage + (timed ? skill.bonus : 0);
+  const muted = beat.name === 'pluck' && upcomingPattern().braced;
+  const power = skill.damage + (timed ? skill.bonus : 0);
+  const damage = muted ? Math.ceil(power / 2) : power;
+  const staggerGain = beat.name === 'chord' ? (timed ? 2 : 1) : Number(timed && !muted);
+  battle.stagger = Math.min(staggerLimit, battle.stagger + staggerGain);
   battle.keeper = Math.max(0, battle.keeper - damage);
-  const result = timed ? 'trueNote' : 'weakNote';
-  display('player-result', timed ? 'trueNote' : 'weakNote', 'enemy',
-    { values: { damage }, motion: 'player-hit', result });
+  const result = muted ? 'mutedNote' : timed ? 'trueNote' : 'weakNote';
+  display('player-result', result, staggerGain ? 'staggerGain' : 'enemy',
+    { values: { damage, count: staggerGain }, motion: muted ? 'guard-hit' : 'player-hit', result });
   playSound(timed ? [196, 294, 392, 587] : [148, 220]);
   later(760, enemyTurn);
 }
@@ -229,16 +271,15 @@ function victory() {
 }
 function enemyTurn() {
   if (!battle.keeper) return victory();
-  if (!battle.enraged && battle.keeper <= health.keeper.max / 2) {
-    battle.enraged = true;
-    battle.round = 0;
-    display('fracture', 'fracture', 'fractureNote');
-    playSound([73, 98, 147]);
-    later(1180, enemyTurn);
+  if (battle.stagger === staggerLimit) {
+    battle.stagger = 0;
+    battle.round++;
+    display('stagger', 'staggered', 'staggerNote', { result: 'staggered' });
+    playSound([73, 146, 392]);
+    later(1100, playerTurn);
     return;
   }
-  const pool = battle.enraged ? [2, 3] : [0, 1];
-  battle.combo = patterns[pool[battle.round % pool.length]];
+  battle.combo = upcomingPattern().strikes;
   battle.round++;
   battle.beatIndex = 0;
   battle.parries = 0;
@@ -284,7 +325,7 @@ function nextStrike() {
     return;
   }
   if (battle.parries === battle.combo.length) {
-    const damage = 31;
+    const damage = 29;
     battle.keeper = Math.max(0, battle.keeper - damage);
     display('counter', 'counter', 'counterNote', { values: { damage }, result: 'counter' });
     playSound([146, 220, 440, 660, 784]);
